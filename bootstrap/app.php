@@ -16,5 +16,17 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Token CSRF basi (halaman dibuka terlalu lama / sesi sudah berganti):
+        // kembalikan ke halaman sebelumnya dengan pesan, bukan halaman "419 Page Expired".
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpException $e, $request) {
+            if ($e->getStatusCode() !== 419 || $request->expectsJson()) {
+                return null;
+            }
+
+            $target = auth()->check() ? back() : redirect()->route('login');
+
+            return $target
+                ->withInput($request->except('password', '_token'))
+                ->withErrors(['session' => 'Sesi halaman sudah kedaluwarsa. Silakan coba lagi.']);
+        });
     })->create();

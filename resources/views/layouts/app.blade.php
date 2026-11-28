@@ -37,7 +37,7 @@
         </a>
 
         @auth
-        <div class="d-none d-md-flex gap-1">
+        <div class="d-none d-lg-flex gap-1">
             @foreach($links as [$route, $icon, $label])
                 <a href="{{ route($route) }}" class="em-link {{ request()->routeIs($route) ? 'active' : '' }}">
                     <i class="bi {{ $icon }}"></i> {{ $label }}
@@ -64,7 +64,7 @@
         </div>
 
         {{-- Menu mobile --}}
-        <div class="d-flex d-md-none gap-1 w-100 overflow-auto pb-1">
+        <div class="d-flex d-lg-none gap-1 w-100 overflow-auto pb-1">
             @foreach($links as [$route, $icon, $label])
                 <a href="{{ route($route) }}" class="em-link text-nowrap {{ request()->routeIs($route) ? 'active' : '' }}">
                     <i class="bi {{ $icon }}"></i> {{ $label }}
