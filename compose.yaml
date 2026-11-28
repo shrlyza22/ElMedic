@@ -1,0 +1,82 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: elmedic-app
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    volumes:
+      - .:/var/www/html
+    environment:
+      APP_URL: "http://localhost:${APP_PORT:-8000}"
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: ${DOCKER_DB_DATABASE:-elmedic_webpro}
+      DB_USERNAME: ${DOCKER_DB_USERNAME:-elmedic}
+      DB_PASSWORD: ${DOCKER_DB_PASSWORD:-secret}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - elmedic-net
+
+  vite:
+    image: node:22-bookworm-slim
+    container_name: elmedic-vite
+    working_dir: /var/www/html
+    ports:
+      - "${VITE_PORT:-5173}:5173"
+    volumes:
+      - .:/var/www/html
+      - vite_node_modules:/var/www/html/node_modules
+    environment:
+      VITE_USE_POLLING: "true"
+      VITE_DEV_SERVER_URL: "http://localhost:${VITE_PORT:-5173}"
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0 --port 5173"
+    networks:
+      - elmedic-net
+
+  mysql:
+    image: mysql:8.0
+    container_name: elmedic-mysql
+    ports:
+      - "${FORWARD_DB_PORT:-3306}:3306"
+    environment:
+      MYSQL_DATABASE: ${DOCKER_DB_DATABASE:-elmedic_webpro}
+      MYSQL_USER: ${DOCKER_DB_USERNAME:-elmedic}
+      MYSQL_PASSWORD: ${DOCKER_DB_PASSWORD:-secret}
+      MYSQL_ROOT_PASSWORD: ${DOCKER_DB_ROOT_PASSWORD:-secret}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks:
+      - elmedic-net
+
+  phpmyadmin:
+    image: phpmyadmin:5.2
+    container_name: elmedic-phpmyadmin
+    ports:
+      - "${PMA_PORT:-8080}:80"
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      MYSQL_ROOT_PASSWORD: ${DOCKER_DB_ROOT_PASSWORD:-secret}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - elmedic-net
+
+volumes:
+  mysql_data:
+  vite_node_modules:
+
+networks:
+  elmedic-net:
+    driver: bridge
