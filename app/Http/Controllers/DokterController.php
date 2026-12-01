@@ -8,6 +8,7 @@ use App\Models\SickNote;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Carbon\Carbon;
 
 class DokterController extends Controller {
@@ -25,7 +26,7 @@ class DokterController extends Controller {
     }
 
     public function mulaiPeriksa(Queue $queue) {
-        $this->ensureOwnsQueue($queue);
+        Gate::authorize('examine', $queue);
 
         if (!in_array($queue->status, ['DIPANGGIL', 'DIPERIKSA'])) {
             return back()->with('error', 'Pasien harus dipanggil resepsionis terlebih dahulu.');
@@ -47,7 +48,7 @@ class DokterController extends Controller {
     }
 
     public function simpanPemeriksaan(Request $request, Queue $queue) {
-        $this->ensureOwnsQueue($queue);
+        Gate::authorize('examine', $queue);
 
         if (!in_array($queue->status, ['DIPANGGIL', 'DIPERIKSA'])) {
             return back()->with('error', 'Status antrean tidak valid untuk disimpan.');
@@ -143,7 +144,7 @@ class DokterController extends Controller {
     }
 
     public function updateRekamMedis(Request $request, MedicalRecord $medicalRecord) {
-        $this->ensureOwnsQueue($medicalRecord->queue);
+        Gate::authorize('update', $medicalRecord);
 
         $request->validate([
             'keluhan' => 'required|string',
@@ -156,7 +157,7 @@ class DokterController extends Controller {
     }
 
     public function updateResep(Request $request, Prescription $prescription) {
-        $this->ensureOwnsQueue($prescription->medicalRecord->queue);
+        Gate::authorize('update', $prescription);
 
         if ($prescription->status === 'DIKONFIRMASI') {
             return back()->with('error', 'Resep yang sudah dikonfirmasi resepsionis tidak dapat diubah.');
@@ -181,7 +182,7 @@ class DokterController extends Controller {
     }
 
     public function destroyResep(Prescription $prescription) {
-        $this->ensureOwnsQueue($prescription->medicalRecord->queue);
+        Gate::authorize('delete', $prescription);
 
         if ($prescription->status === 'DIKONFIRMASI') {
             return back()->with('error', 'Resep yang sudah dikonfirmasi tidak dapat dihapus.');
@@ -189,10 +190,5 @@ class DokterController extends Controller {
 
         $prescription->delete();
         return back()->with('success', 'Draf resep berhasil dihapus.');
-    }
-
-    private function ensureOwnsQueue(Queue $queue): void {
-        $queue->loadMissing('schedule');
-        abort_if($queue->schedule->doctor_id !== Auth::id(), 403, 'Anda tidak berwenang mengakses antrean dokter lain.');
     }
 }

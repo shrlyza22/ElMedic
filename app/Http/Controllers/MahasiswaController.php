@@ -7,9 +7,11 @@ use App\Models\Queue;
 use App\Models\Holiday;
 use App\Models\DoctorReview;
 use App\Models\SickNote;
+use App\Models\MedicalRecord;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 class MahasiswaController extends Controller {
@@ -56,9 +58,8 @@ class MahasiswaController extends Controller {
     }
 
     public function batalkanAntrean(Queue $queue) {
-        if ($queue->user_id !== Auth::id()) {
-            abort(403);
-        }
+        Gate::authorize('cancel', $queue);
+
         if ($queue->status !== 'MENUNGGU') {
             return back()->with('error', 'Hanya antrean berstatus MENUNGGU yang dapat dibatalkan.');
         }
@@ -129,9 +130,7 @@ class MahasiswaController extends Controller {
     }
 
     public function beriUlasan(Request $request, Queue $queue) {
-        if ($queue->user_id !== Auth::id() || $queue->status !== 'SELESAI') {
-            abort(403);
-        }
+        Gate::authorize('review', $queue);
 
         $request->validate([
             'rating' => 'required|integer|min:1|max:5',
@@ -147,12 +146,19 @@ class MahasiswaController extends Controller {
     }
 
     public function unduhSKS(SickNote $sickNote) {
+        Gate::authorize('download', $sickNote);
         $sickNote->load('medicalRecord.queue.mahasiswa', 'medicalRecord.queue.schedule.doctor');
-        if ($sickNote->medicalRecord->queue->user_id !== Auth::id() || $sickNote->status !== 'DITERBITKAN') {
-            abort(403, 'SKS belum diterbitkan atau bukan milik Anda.');
-        }
 
         $pdf = Pdf::loadView('pdf.sks', compact('sickNote'));
         return $pdf->download('SKS_' . str_replace('/', '_', $sickNote->nomor_surat) . '.pdf');
+    }
+
+    public function unduhResep(MedicalRecord $medicalRecord) {
+        Gate::authorize('downloadPrescription', $medicalRecord);
+        $medicalRecord->load('queue.mahasiswa', 'queue.schedule.doctor.doctorProfile');
+        $resep = $medicalRecord->prescriptions()->where('status_tampil', true)->orderBy('id')->get();
+
+        $pdf = Pdf::loadView('pdf.resep', ['record' => $medicalRecord, 'resep' => $resep]);
+        return $pdf->download('Resep_' . $medicalRecord->queue->waktu_daftar->format('Ymd') . '_' . $medicalRecord->id . '.pdf');
     }
 }

@@ -24,6 +24,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/riwayat', [MahasiswaController::class, 'riwayat'])->name('riwayat');
         Route::post('/ulasan/{queue}', [MahasiswaController::class, 'beriUlasan'])->name('ulasan');
         Route::get('/sks/{sickNote}/unduh', [MahasiswaController::class, 'unduhSKS'])->name('sks.unduh');
+        Route::get('/resep/{medicalRecord}/unduh', [MahasiswaController::class, 'unduhResep'])->name('resep.unduh');
     });
 
     // Role: Resepsionis

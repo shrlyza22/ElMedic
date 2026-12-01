@@ -37,8 +37,13 @@
                 <div class="info-row"><span>Tindakan</span><span>{{ $rec->tindakan }}</span></div>
             </div>
             <div class="col-md-6">
-                <div class="section-label">Resep Obat</div>
                 @php $resep = $rec->prescriptions->where('status_tampil', true); @endphp
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="section-label">Resep Obat</div>
+                    @if($resep->isNotEmpty())
+                        <a href="{{ route('mahasiswa.resep.unduh', $rec->id) }}" class="btn btn-soft btn-sm"><i class="bi bi-file-earmark-pdf"></i> Unduh Resep</a>
+                    @endif
+                </div>
                 @forelse($resep as $rx)
                     <div class="d-flex gap-3 align-items-start mb-2 p-3 rounded-3" style="background:var(--em-bg)">
                         <i class="bi bi-capsule-pill text-danger fs-5"></i>
