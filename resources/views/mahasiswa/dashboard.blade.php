@@ -82,6 +82,13 @@
                     <div class="col-6"><div class="lbl">Dokter</div><div class="fw-semibold">{{ $activeQueue->schedule->doctor->nama }}</div></div>
                     <div class="col-6"><div class="lbl">Poli</div><div class="fw-semibold">{{ $activeQueue->schedule->doctor->doctorProfile->jenis_poli ?? '-' }}</div></div>
                 </div>
+                @if($activeQueue->status === 'MENUNGGU')
+                    <form action="{{ route('mahasiswa.antrean.batal', $activeQueue->id) }}" method="POST" class="mt-3" onsubmit="return confirm('Yakin ingin membatalkan nomor antrean ini?')">
+                        @csrf
+                        @method('PATCH')
+                        <button class="btn btn-sm btn-light w-100 text-danger fw-semibold"><i class="bi bi-x-circle"></i> Batalkan Antrean</button>
+                    </form>
+                @endif
                 <div class="small mt-3" style="opacity:.7"><i class="bi bi-arrow-repeat"></i> Halaman diperbarui otomatis tiap 30 detik</div>
             </div>
         @else

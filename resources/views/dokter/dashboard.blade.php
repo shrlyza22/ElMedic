@@ -11,8 +11,18 @@
         <h1>Antrean Pasien</h1>
         <p>{{ now()->translatedFormat('l, d F Y') }} · {{ auth()->user()->nama }}</p>
     </div>
-    <a href="{{ route('dokter.dashboard') }}" class="btn btn-ghost btn-sm"><i class="bi bi-arrow-clockwise"></i> Muat ulang</a>
+    <div class="d-flex gap-2">
+        <a href="{{ route('dokter.riwayat') }}" class="btn btn-soft btn-sm"><i class="bi bi-journal-check"></i> Riwayat & Revisi @if($revisiCount > 0)<span class="badge bg-danger ms-1">{{ $revisiCount }}</span>@endif</a>
+        <a href="{{ route('dokter.dashboard') }}" class="btn btn-ghost btn-sm"><i class="bi bi-arrow-clockwise"></i> Muat ulang</a>
+    </div>
 </div>
+
+@if($revisiCount > 0)
+<div class="alert alert-warning d-flex justify-content-between align-items-center mb-4">
+    <div><i class="bi bi-exclamation-circle-fill me-1"></i> Ada <strong>{{ $revisiCount }} resep</strong> yang diminta revisi oleh resepsionis.</div>
+    <a href="{{ route('dokter.riwayat') }}" class="btn btn-sm btn-dark">Tinjau & Revisi</a>
+</div>
+@endif
 
 <div class="row g-3 mb-4">
     <div class="col-4"><div class="card stat"><span class="stat-icon d-none d-sm-grid" style="background:#fff4db;color:#a15c00"><i class="bi bi-hourglass-split"></i></span><div><div class="stat-value">{{ $menunggu }}</div><div class="stat-label">Menunggu</div></div></div></div>

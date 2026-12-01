@@ -4,7 +4,7 @@
 <div class="page-head">
     <div>
         <h1>Pemeriksaan Medis</h1>
-        <p>Isi hasil pemeriksaan, resep, dan SKS bila diperlukan.</p>
+        <p>Isi hasil pemeriksaan, resep (bisa lebih dari 1 obat), dan SKS bila diperlukan.</p>
     </div>
     <a href="{{ route('dokter.dashboard') }}" class="btn btn-ghost btn-sm"><i class="bi bi-arrow-left"></i> Kembali</a>
 </div>
@@ -54,14 +54,20 @@
             </div>
 
             <div class="card mb-4">
-                <div class="card-header-lite"><h6><i class="bi bi-capsule-pill text-danger"></i> Draf Resep Obat</h6><span class="tag">Opsional</span></div>
+                <div class="card-header-lite">
+                    <h6><i class="bi bi-capsule-pill text-danger"></i> Draf Resep Obat</h6>
+                    <button type="button" class="btn btn-sm btn-soft" id="tambah-obat-btn"><i class="bi bi-plus-lg"></i> Tambah Obat</button>
+                </div>
                 <div class="card-body-lite">
-                    <div class="row g-3">
-                        <div class="col-md-4"><label class="form-label">Nama Obat</label><input type="text" name="nama_obat" value="{{ old('nama_obat') }}" class="form-control" placeholder="Paracetamol"></div>
-                        <div class="col-md-3"><label class="form-label">Dosis</label><input type="text" name="dosis" value="{{ old('dosis') }}" class="form-control" placeholder="500mg"></div>
-                        <div class="col-md-5"><label class="form-label">Aturan Pakai</label><input type="text" name="aturan_pakai" value="{{ old('aturan_pakai') }}" class="form-control" placeholder="3x1 sesudah makan"></div>
+                    <div id="daftar-obat" class="d-flex flex-column gap-2">
+                        <div class="row g-2 align-items-end obat-row">
+                            <div class="col-md-4"><label class="form-label">Nama Obat</label><input type="text" name="obat[0][nama_obat]" class="form-control" placeholder="Paracetamol"></div>
+                            <div class="col-md-3"><label class="form-label">Dosis</label><input type="text" name="obat[0][dosis]" class="form-control" placeholder="500mg"></div>
+                            <div class="col-md-4"><label class="form-label">Aturan Pakai</label><input type="text" name="obat[0][aturan_pakai]" class="form-control" placeholder="3x1 sesudah makan"></div>
+                            <div class="col-md-1"><button type="button" class="btn btn-ghost text-danger w-100 hapus-obat-btn" title="Hapus" disabled><i class="bi bi-trash"></i></button></div>
+                        </div>
                     </div>
-                    <div class="form-text mt-2">Resep akan diverifikasi resepsionis sebelum tampil di riwayat pasien.</div>
+                    <div class="form-text mt-2">Kosongkan jika pasien tidak memerlukan obat. Resep akan diverifikasi resepsionis sebelum tampil di riwayat pasien.</div>
                 </div>
             </div>
 
@@ -83,4 +89,43 @@
         </form>
     </div>
 </div>
+@endsection
+
+@section('scripts')
+<script>
+(() => {
+    const container = document.getElementById('daftar-obat');
+    const addBtn = document.getElementById('tambah-obat-btn');
+    let index = 1;
+
+    const syncButtons = () => {
+        const rows = container.querySelectorAll('.obat-row');
+        rows.forEach((row) => {
+            row.querySelector('.hapus-obat-btn').disabled = rows.length === 1;
+        });
+    };
+
+    addBtn.addEventListener('click', () => {
+        const row = document.createElement('div');
+        row.className = 'row g-2 align-items-end obat-row';
+        row.innerHTML = `
+            <div class="col-md-4"><input type="text" name="obat[${index}][nama_obat]" class="form-control" placeholder="Nama obat"></div>
+            <div class="col-md-3"><input type="text" name="obat[${index}][dosis]" class="form-control" placeholder="Dosis"></div>
+            <div class="col-md-4"><input type="text" name="obat[${index}][aturan_pakai]" class="form-control" placeholder="Aturan pakai"></div>
+            <div class="col-md-1"><button type="button" class="btn btn-ghost text-danger w-100 hapus-obat-btn" title="Hapus"><i class="bi bi-trash"></i></button></div>
+        `;
+        container.appendChild(row);
+        index++;
+        syncButtons();
+    });
+
+    container.addEventListener('click', (e) => {
+        const btn = e.target.closest('.hapus-obat-btn');
+        if (btn && !btn.disabled) {
+            btn.closest('.obat-row').remove();
+            syncButtons();
+        }
+    });
+})();
+</script>
 @endsection

@@ -20,6 +20,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/dashboard', [MahasiswaController::class, 'dashboard'])->name('dashboard');
         Route::get('/dokter', [MahasiswaController::class, 'daftarDokter'])->name('dokter');
         Route::post('/antrean', [MahasiswaController::class, 'pesanAntrean'])->name('antrean.pesan');
+        Route::patch('/antrean/{queue}/batal', [MahasiswaController::class, 'batalkanAntrean'])->name('antrean.batal');
         Route::get('/riwayat', [MahasiswaController::class, 'riwayat'])->name('riwayat');
         Route::post('/ulasan/{queue}', [MahasiswaController::class, 'beriUlasan'])->name('ulasan');
         Route::get('/sks/{sickNote}/unduh', [MahasiswaController::class, 'unduhSKS'])->name('sks.unduh');
@@ -31,12 +32,30 @@ Route::middleware('auth')->group(function () {
         Route::post('/panggil/{schedule}', [ResepsionisController::class, 'panggilAntrean'])->name('panggil');
         Route::post('/tidak-hadir/{queue}', [ResepsionisController::class, 'tandaiTidakHadir'])->name('tidak_hadir');
         Route::post('/walk-in', [ResepsionisController::class, 'daftarWalkIn'])->name('walkin');
+
         Route::get('/jadwal', [ResepsionisController::class, 'kelolaJadwal'])->name('jadwal');
+        Route::post('/dokter', [ResepsionisController::class, 'storeDokter'])->name('dokter.store');
+        Route::put('/dokter/{doctor}', [ResepsionisController::class, 'updateDokter'])->name('dokter.update');
+        Route::delete('/dokter/{doctor}', [ResepsionisController::class, 'destroyDokter'])->name('dokter.destroy');
+
         Route::post('/jadwal', [ResepsionisController::class, 'storeJadwalMingguan'])->name('jadwal.store');
+        Route::put('/jadwal/{weeklySchedule}', [ResepsionisController::class, 'updateJadwalMingguan'])->name('jadwal.update');
+        Route::delete('/jadwal/{weeklySchedule}', [ResepsionisController::class, 'destroyJadwalMingguan'])->name('jadwal.destroy');
+
+        Route::post('/sesi', [ResepsionisController::class, 'storeSesi'])->name('sesi.store');
+        Route::patch('/sesi/{schedule}/toggle', [ResepsionisController::class, 'toggleSesi'])->name('sesi.toggle');
+        Route::delete('/sesi/{schedule}', [ResepsionisController::class, 'destroySesi'])->name('sesi.destroy');
+
         Route::post('/holiday', [ResepsionisController::class, 'storeHoliday'])->name('holiday.store');
+        Route::delete('/holiday/{holiday}', [ResepsionisController::class, 'destroyHoliday'])->name('holiday.destroy');
+
         Route::get('/resep-sks', [ResepsionisController::class, 'resepDanSKS'])->name('resep_sks');
         Route::post('/resep/{prescription}/konfirmasi', [ResepsionisController::class, 'konfirmasiResep'])->name('resep.konfirmasi');
+        Route::post('/resep/{prescription}/revisi', [ResepsionisController::class, 'mintaRevisiResep'])->name('resep.revisi');
         Route::post('/sks/{sickNote}/terbitkan', [ResepsionisController::class, 'terbitkanSKS'])->name('sks.terbitkan');
+
+        Route::get('/ulasan', [ResepsionisController::class, 'daftarUlasan'])->name('ulasan');
+        Route::patch('/ulasan/{review}/toggle', [ResepsionisController::class, 'toggleUlasan'])->name('ulasan.toggle');
     });
 
     // Role: Dokter
@@ -44,5 +63,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/dashboard', [DokterController::class, 'dashboard'])->name('dashboard');
         Route::get('/periksa/{queue}', [DokterController::class, 'mulaiPeriksa'])->name('periksa');
         Route::post('/periksa/{queue}', [DokterController::class, 'simpanPemeriksaan'])->name('periksa.simpan');
+        Route::get('/riwayat', [DokterController::class, 'riwayat'])->name('riwayat');
+        Route::put('/rekam-medis/{medicalRecord}', [DokterController::class, 'updateRekamMedis'])->name('rekam_medis.update');
+        Route::put('/resep/{prescription}', [DokterController::class, 'updateResep'])->name('resep.update');
+        Route::delete('/resep/{prescription}', [DokterController::class, 'destroyResep'])->name('resep.destroy');
     });
 });

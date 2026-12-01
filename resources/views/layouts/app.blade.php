@@ -20,11 +20,13 @@
         ],
         'resepsionis' => [
             ['resepsionis.dashboard', 'bi-people', 'Antrean'],
-            ['resepsionis.jadwal', 'bi-calendar-week', 'Jadwal & Libur'],
+            ['resepsionis.jadwal', 'bi-calendar-week', 'Dokter & Jadwal'],
             ['resepsionis.resep_sks', 'bi-clipboard2-check', 'Resep & SKS'],
+            ['resepsionis.ulasan', 'bi-star-half', 'Ulasan'],
         ],
         'dokter' => [
             ['dokter.dashboard', 'bi-clipboard2-pulse', 'Antrean Pasien'],
+            ['dokter.riwayat', 'bi-journal-check', 'Riwayat & Revisi'],
         ],
         default => [],
     };

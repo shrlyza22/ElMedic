@@ -12,6 +12,9 @@
         'DIAJUKAN'    => ['warning', 'Diajukan'],
         'DISETUJUI'   => ['info', 'Disetujui'],
         'DITERBITKAN' => ['success', 'Diterbitkan'],
+        'TERJADWAL'   => ['info', 'Terjadwal'],
+        'DIBUKA'      => ['success', 'Dibuka'],
+        'DITUTUP'     => ['neutral', 'Ditutup'],
     ];
     [$tone, $label] = $map[$status] ?? ['neutral', $status];
 @endphp

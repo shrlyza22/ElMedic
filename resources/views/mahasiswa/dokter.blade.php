@@ -20,6 +20,8 @@
     @forelse($doctors as $doc)
     @php
         $fotoDokter = $doc->doctorProfile->foto ?? $doc->foto;
+        $docReviews = $reviewsByDoctor->get($doc->id, collect());
+        $avgRating = $docReviews->count() > 0 ? number_format($docReviews->avg('rating'), 1) : null;
     @endphp
     <div class="col-lg-6">
         <div class="card h-100">
@@ -32,7 +34,15 @@
                     @endif
                     <div>
                         <h6>{{ $doc->nama }}</h6>
-                        <small class="text-muted">Dokter {{ ($doc->doctorProfile->jenis_poli ?? 'UMUM') === 'GIGI' ? 'Gigi' : 'Umum' }}</small>
+                        <small class="text-muted">
+                            Dokter {{ ($doc->doctorProfile->jenis_poli ?? 'UMUM') === 'GIGI' ? 'Gigi' : 'Umum' }}
+                            @if($avgRating)
+                                <span class="ms-2 text-warning fw-semibold">★ {{ $avgRating }}</span>
+                                <span class="text-muted">({{ $docReviews->count() }} ulasan)</span>
+                            @else
+                                <span class="ms-2 text-muted">· Belum ada ulasan</span>
+                            @endif
+                        </small>
                     </div>
                 </div>
                 <span class="tag tag-red">Poli {{ $doc->doctorProfile->jenis_poli ?? 'UMUM' }}</span>
@@ -65,6 +75,23 @@
                 @empty
                     <div class="empty py-4"><i class="bi bi-calendar-x"></i><span class="small">Belum ada sesi praktik terbuka.</span></div>
                 @endforelse
+
+                @if($docReviews->isNotEmpty())
+                    <div class="mt-3 pt-3 border-top">
+                        <div class="section-label mb-2">Ulasan Mahasiswa Terbaru</div>
+                        @foreach($docReviews->take(2) as $rev)
+                            <div class="small mb-2 p-2 rounded-3" style="background:var(--em-bg)">
+                                <div class="d-flex justify-content-between">
+                                    <span class="fw-semibold">{{ $rev->queue->mahasiswa->nama ?? 'Mahasiswa' }}</span>
+                                    <span class="stars-static">{{ str_repeat('★', $rev->rating) }}{{ str_repeat('☆', 5 - $rev->rating) }}</span>
+                                </div>
+                                @if($rev->komentar)
+                                    <div class="text-muted mt-1">“{{ $rev->komentar }}”</div>
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
             </div>
         </div>
     </div>

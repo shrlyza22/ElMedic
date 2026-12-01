@@ -4,7 +4,7 @@
 <div class="page-head">
     <div>
         <h1>Verifikasi Resep & SKS</h1>
-        <p>Konfirmasi resep obat agar tampil di riwayat pasien, dan terbitkan SKS yang sudah disetujui dokter.</p>
+        <p>Konfirmasi atau minta revisi resep obat, dan terbitkan SKS yang sudah disetujui dokter.</p>
     </div>
     <a href="{{ route('resepsionis.dashboard') }}" class="btn btn-ghost btn-sm"><i class="bi bi-arrow-left"></i> Kembali</a>
 </div>
@@ -23,15 +23,32 @@
                 <tr>
                     <td><div class="fw-semibold">{{ $q->mahasiswa->nama }}</div><small class="text-muted">{{ $q->mahasiswa->nim }}</small></td>
                     <td class="text-muted">{{ $q->schedule->doctor->nama }}</td>
-                    <td class="fw-semibold">{{ $rx->nama_obat }}</td>
+                    <td class="fw-semibold">
+                        {{ $rx->nama_obat }}
+                        @if($rx->catatan_revisi)
+                            <div class="small text-danger fw-normal mt-1"><i class="bi bi-chat-left-text"></i> Revisi: {{ $rx->catatan_revisi }}</div>
+                        @endif
+                    </td>
                     <td>{{ $rx->dosis }}</td>
                     <td class="text-muted">{{ $rx->aturan_pakai }}</td>
                     <td>@include('partials.status', ['status' => $rx->status])</td>
                     <td class="text-end">
-                        <form action="{{ route('resepsionis.resep.konfirmasi', $rx->id) }}" method="POST">
-                            @csrf
-                            <button class="btn btn-sm btn-telkom"><i class="bi bi-check-lg"></i> Konfirmasi</button>
-                        </form>
+                        <div class="d-inline-flex gap-1 align-items-center flex-wrap justify-content-end">
+                            <form action="{{ route('resepsionis.resep.konfirmasi', $rx->id) }}" method="POST" class="m-0">
+                                @csrf
+                                <button class="btn btn-sm btn-telkom"><i class="bi bi-check-lg"></i> Konfirmasi</button>
+                            </form>
+                            <button type="button" class="btn btn-sm btn-soft" data-bs-toggle="collapse" data-bs-target="#revisi-{{ $rx->id }}">
+                                <i class="bi bi-pencil-square"></i> Minta Revisi
+                            </button>
+                        </div>
+                        <div class="collapse mt-2 text-start" id="revisi-{{ $rx->id }}">
+                            <form action="{{ route('resepsionis.resep.revisi', $rx->id) }}" method="POST" class="d-flex gap-1">
+                                @csrf
+                                <input type="text" name="catatan_revisi" class="form-control form-control-sm" placeholder="Catatan revisi untuk dokter..." value="{{ $rx->catatan_revisi }}" required maxlength="300">
+                                <button class="btn btn-sm btn-dark text-nowrap">Kirim</button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
             @empty

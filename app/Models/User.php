@@ -22,4 +22,7 @@ class User extends Authenticatable {
     public function queues() {
         return $this->hasMany(Queue::class, 'user_id');
     }
+    public function doctorQueues() {
+        return $this->hasManyThrough(Queue::class, Schedule::class, 'doctor_id', 'schedule_id');
+    }
 }

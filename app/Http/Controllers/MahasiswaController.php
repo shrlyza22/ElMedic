@@ -33,15 +33,42 @@ class MahasiswaController extends Controller {
     public function daftarDokter(Request $request) {
         $poli = $request->query('poli');
         $doctors = User::where('role', 'dokter')
-            ->with(['doctorProfile', 'weeklySchedules', 'schedules' => function($q) {
-                $q->whereDate('mulai_pada', '>=', today())->where('status', 'DIBUKA');
-            }])
+            ->with([
+                'doctorProfile',
+                'weeklySchedules',
+                'schedules' => function ($q) {
+                    $q->whereDate('mulai_pada', '>=', today())->where('status', 'DIBUKA');
+                },
+            ])
             ->when($poli, function ($q) use ($poli) {
                 $q->whereHas('doctorProfile', fn($sq) => $sq->where('jenis_poli', $poli));
             })
             ->get();
 
-        return view('mahasiswa.dokter', compact('doctors', 'poli'));
+        $reviewsByDoctor = DoctorReview::with('queue.mahasiswa')
+            ->where('status_tampil', true)
+            ->whereHas('queue.schedule', fn($q) => $q->whereIn('doctor_id', $doctors->pluck('id')))
+            ->latest()
+            ->get()
+            ->groupBy(fn($rev) => $rev->queue->schedule->doctor_id);
+
+        return view('mahasiswa.dokter', compact('doctors', 'poli', 'reviewsByDoctor'));
+    }
+
+    public function batalkanAntrean(Queue $queue) {
+        if ($queue->user_id !== Auth::id()) {
+            abort(403);
+        }
+        if ($queue->status !== 'MENUNGGU') {
+            return back()->with('error', 'Hanya antrean berstatus MENUNGGU yang dapat dibatalkan.');
+        }
+
+        $queue->update([
+            'status' => 'DIBATALKAN',
+            'waktu_selesai' => now(),
+        ]);
+
+        return back()->with('success', 'Antrean berhasil dibatalkan.');
     }
 
     public function pesanAntrean(Request $request) {
