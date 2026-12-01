@@ -21,4 +21,10 @@ fi
 
 php artisan migrate --force --no-interaction
 
+# Seed data awal hanya kalau tabel users masih kosong (data yang sudah ada tidak disentuh)
+if [ "$(php artisan tinker --execute='echo \App\Models\User::count();' 2>/dev/null | tail -n 1)" = "0" ]; then
+    echo "Database kosong, menjalankan seeder..."
+    php artisan db:seed --force --no-interaction
+fi
+
 exec "$@"
