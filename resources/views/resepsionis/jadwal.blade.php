@@ -1,18 +1,16 @@
 @extends('layouts.app')
-@section('title', 'Dokter, Jadwal & Libur')
+@section('title', 'Jadwal Dokter')
 @section('content')
 <div class="page-head">
     <div>
-        <h1>Dokter, Jadwal & Hari Libur</h1>
-        <p>Kelola data dokter, pola jadwal mingguan, sesi praktik harian, dan hari libur poli.</p>
+        <h1>Jadwal Dokter</h1>
     </div>
-    <a href="{{ route('resepsionis.dashboard') }}" class="btn btn-ghost btn-sm"><i class="bi bi-arrow-left"></i> Kembali</a>
 </div>
 
 {{-- 1. Kelola Data Dokter (CRUD DoctorProfile) --}}
 <div class="card mb-4">
     <div class="card-header-lite">
-        <h6><i class="bi bi-person-badge text-danger"></i> Data Dokter & Poli</h6>
+        <h6><i class="bi bi-person-badge text-danger"></i> Dokter</h6>
         <span class="tag">{{ $doctors->count() }} dokter</span>
     </div>
     <div class="card-body-lite border-bottom">
@@ -102,7 +100,7 @@
 <div class="row g-4 mb-4">
     <div class="col-lg-7">
         <div class="card h-100">
-            <div class="card-header-lite"><h6><i class="bi bi-calendar-plus text-danger"></i> Tambah Pola Jadwal & Buka Sesi</h6></div>
+            <div class="card-header-lite"><h6><i class="bi bi-calendar-plus text-danger"></i> Tambah Jadwal</h6></div>
             <div class="card-body-lite">
                 <form action="{{ route('resepsionis.jadwal.store') }}" method="POST" class="row g-3">
                     @csrf
@@ -272,10 +270,37 @@
                             <td><span class="tag tag-red">{{ $h->jenis_poli }}</span></td>
                             <td class="text-muted">{{ $h->keterangan }}</td>
                             <td class="text-end">
-                                <form action="{{ route('resepsionis.holiday.destroy', $h->id) }}" method="POST" class="m-0" onsubmit="return confirm('Hapus hari libur ini?')">
+                                <div class="d-inline-flex gap-1">
+                                    <button type="button" class="btn btn-sm btn-ghost" data-bs-toggle="collapse" data-bs-target="#edit-hl-{{ $h->id }}" title="Ubah"><i class="bi bi-pencil"></i></button>
+                                    <form action="{{ route('resepsionis.holiday.destroy', $h->id) }}" method="POST" class="m-0" onsubmit="return confirm('Hapus hari libur ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="btn btn-sm btn-ghost text-danger" title="Hapus"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="collapse" id="edit-hl-{{ $h->id }}">
+                            <td colspan="4" class="bg-light">
+                                <form action="{{ route('resepsionis.holiday.update', $h->id) }}" method="POST" class="row g-2 align-items-end p-2">
                                     @csrf
-                                    @method('DELETE')
-                                    <button class="btn btn-sm btn-ghost text-danger"><i class="bi bi-trash"></i></button>
+                                    @method('PUT')
+                                    <div class="col-sm-4">
+                                        <label class="form-label small mb-1">Tanggal</label>
+                                        <input type="date" name="tanggal" value="{{ \Carbon\Carbon::parse($h->tanggal)->toDateString() }}" class="form-control form-control-sm" required>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <label class="form-label small mb-1">Poli</label>
+                                        <select name="jenis_poli" class="form-select form-select-sm" required>
+                                            <option value="UMUM" {{ $h->jenis_poli === 'UMUM' ? 'selected' : '' }}>Umum</option>
+                                            <option value="GIGI" {{ $h->jenis_poli === 'GIGI' ? 'selected' : '' }}>Gigi</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-5">
+                                        <label class="form-label small mb-1">Keterangan</label>
+                                        <input type="text" name="keterangan" value="{{ $h->keterangan }}" maxlength="200" class="form-control form-control-sm" required>
+                                    </div>
+                                    <div class="col-12"><button class="btn btn-sm btn-telkom">Simpan</button></div>
                                 </form>
                             </td>
                         </tr>
@@ -292,8 +317,11 @@
 {{-- 4. Kelola Sesi Praktik Harian (Buka / Tutup / Hapus) --}}
 <div class="card">
     <div class="card-header-lite">
-        <h6><i class="bi bi-clock-history text-danger"></i> Sesi Praktik Harian</h6>
-        <span class="tag">{{ $schedules->count() }} sesi</span>
+        <h6><i class="bi bi-clock-history text-danger"></i> Sesi Praktik <span class="tag ms-1">{{ $schedules->count() }} sesi</span></h6>
+        <form action="{{ route('resepsionis.sesi.otomatis') }}" method="POST" class="m-0">
+            @csrf
+            <button class="btn btn-sm btn-telkom" title="Buat sesi dari jadwal mingguan untuk 7 hari ke depan"><i class="bi bi-calendar2-range"></i> Buat Sesi 7 Hari</button>
+        </form>
     </div>
     <div class="table-responsive">
         <table class="table table-hover mb-0">

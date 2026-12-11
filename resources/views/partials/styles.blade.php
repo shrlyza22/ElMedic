@@ -16,7 +16,8 @@
         --bs-body-color: var(--em-text);
         --bs-link-color: var(--em-red);
     }
-    body { background: var(--em-bg); font-size: .94rem; -webkit-font-smoothing: antialiased; }
+    body { background: var(--em-bg); font-size: .94rem; -webkit-font-smoothing: antialiased; min-height: 100vh; display: flex; flex-direction: column; }
+    .em-main { flex: 1 0 auto; }
     h1, h2, h3, h4, h5, h6 { letter-spacing: -.01em; }
     .text-muted { color: var(--em-muted) !important; }
 
@@ -139,7 +140,7 @@
     .info-row:last-child { border-bottom: 0; }
     .info-row span:first-child { color: var(--em-muted); }
     .info-row span:last-child { font-weight: 600; text-align: right; }
-    .em-footer { color: var(--em-muted); font-size: .78rem; text-align: center; padding: 2rem 0 1.5rem; }
+    .em-footer { flex-shrink: 0; color: var(--em-muted); font-size: .78rem; background: #fff; border-top: 1px solid var(--em-border); padding: 1rem 0; margin-top: 2rem; }
 
     @media (max-width: 767.98px) {
         .page-head h1 { font-size: 1.3rem; }

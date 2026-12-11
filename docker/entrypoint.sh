@@ -27,4 +27,7 @@ if [ "$(php artisan tinker --execute='echo \App\Models\User::count();' 2>/dev/nu
     php artisan db:seed --force --no-interaction
 fi
 
+# Lengkapi sesi praktik 7 hari ke depan dari pola jadwal mingguan (sesi yang sudah ada dilewati)
+php artisan jadwal:buat-sesi || true
+
 exec "$@"

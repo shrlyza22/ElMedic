@@ -4,9 +4,7 @@
 <div class="page-head">
     <div>
         <h1>Riwayat Kunjungan</h1>
-        <p>Hasil pemeriksaan, resep obat, dan surat keterangan sakit kamu.</p>
     </div>
-    <a href="{{ route('mahasiswa.dashboard') }}" class="btn btn-ghost btn-sm"><i class="bi bi-arrow-left"></i> Kembali</a>
 </div>
 
 @forelse($riwayat as $q)

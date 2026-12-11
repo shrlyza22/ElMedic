@@ -1,6 +1,8 @@
 # Elmedic Webpro
 
-Project aplikasi web **Laravel 12** + **Vite 7** + **Tailwind CSS 4** untuk Tugas Besar WEBPRO.
+**elMedic** — sistem antrean dan rekam medis digital untuk Klinik Pratama TelkoMedika, Telkom University. Tugas Besar Pemrograman Web (IT-48-05, Kelompok 2).
+
+Dibangun dengan **Laravel 12**, **MySQL 8**, **Bootstrap 5** (Blade), **Laravel Socialite** (login Google), dan **laravel-dompdf** (PDF SKS & resep).
 
 Setup project ini sudah dilengkapi **Docker** dan **lockfile** agar seluruh anggota kelompok menggunakan versi runtime, ekstensi, database, dan library yang sama persis.
 
@@ -36,7 +38,9 @@ Saat pertama kali dijalankan, container akan otomatis:
 2. Menjalankan `composer install` (jika folder `vendor/` belum ada).
 3. Men-generate `APP_KEY` jika masih kosong.
 4. Menunggu MySQL siap lalu menjalankan `php artisan migrate --force`.
-5. Menginstall dependensi frontend (`npm ci`) dan menyalakan Vite dev server.
+5. Menjalankan seeder kalau database masih kosong (akun demo di bawah).
+6. Membuat sesi praktik 7 hari ke depan dari pola jadwal mingguan dokter.
+7. Menginstall dependensi frontend (`npm ci`) dan menyalakan Vite dev server.
 
 ### 2. Akses Aplikasi
 - **Aplikasi Laravel**: http://localhost:8000
@@ -46,6 +50,43 @@ Saat pertama kali dijalankan, container akan otomatis:
   - Password: `secret`
   - Database: `elmedic_webpro`
 - **Vite Dev Server**: http://localhost:5173
+
+### 3. Akun Demo (dari seeder)
+Semua password: `password123`
+
+| Peran | Email |
+|---|---|
+| Mahasiswa | `mahasiswa@telkomuniversity.ac.id` |
+| Resepsionis | `resepsionis@telkomuniversity.ac.id` |
+| Dokter Umum | `dokter@telkomuniversity.ac.id`, `dokter.sore@telkomuniversity.ac.id` |
+| Dokter Gigi | `doktergigi@telkomuniversity.ac.id` |
+
+Mahasiswa baru juga bisa mendaftar sendiri di `/register` (khusus email `telkomuniversity.ac.id`).
+
+---
+
+## Fitur Utama
+- **Mahasiswa:** daftar akun, pesan antrean per dokter, lihat nomor & estimasi tunggu, riwayat kunjungan, unduh SKS dan resep (PDF), beri ulasan dokter.
+- **Resepsionis:** kelola dokter, jadwal mingguan, sesi praktik, dan hari libur; daftarkan pasien walk-in; panggil antrean; konfirmasi atau minta revisi resep; terbitkan SKS; moderasi ulasan.
+- **Dokter:** lihat antrean hari ini, periksa pasien, isi diagnosis & tindakan, buat draf resep, setujui SKS, revisi resep.
+
+Hak akses dibatasi dengan middleware peran (`role:`) dan Policy di `app/Policies` (mahasiswa hanya bisa membuka data miliknya, dokter hanya pasiennya).
+
+### Sesi praktik otomatis
+Sesi harian dibuat dari pola jadwal mingguan. Bisa lewat tombol **Buat Sesi 7 Hari** di halaman Jadwal Dokter, atau:
+```bash
+docker compose exec app php artisan jadwal:buat-sesi
+```
+Sesi yang sudah ada, hari libur poli, dan jam yang sudah lewat dilewati. Perintah ini juga terdaftar di scheduler Laravel (setiap hari 00:05) dan dijalankan otomatis tiap container start.
+
+### Login Google (opsional)
+Buat **OAuth client ID** (tipe *Web application*) di Google Cloud Console → APIs & Services → Credentials, dengan *Authorized redirect URI* `http://localhost:8000/auth/google/callback`. Lalu isi di `.env`:
+```env
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
+GOOGLE_REDIRECT_URI=http://localhost:8000/auth/google/callback
+```
+Jalankan `docker compose exec app php artisan config:clear`. Hanya akun Google `telkomuniversity.ac.id` yang diterima. Selama belum diisi, tombol Google menampilkan pesan bahwa fitur belum aktif.
 
 ---
 
@@ -71,6 +112,12 @@ Menjalankan Artisan command (migrasi, seeder, tinker, test, dll.):
 docker compose exec app php artisan migrate
 docker compose exec app php artisan db:seed
 docker compose exec app php artisan test
+```
+> Test memakai SQLite in-memory, jadi **tidak menghapus** data MySQL kamu. Skenario uji ada di `tests/Feature` (logika antrean, otorisasi, registrasi, CRUD, dll.).
+
+Reset database ke data demo (**menghapus semua data lokal**):
+```bash
+docker compose exec app php artisan migrate:fresh --seed
 ```
 
 Install package baru & kunci versinya untuk tim:

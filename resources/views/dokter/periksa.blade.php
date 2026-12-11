@@ -1,10 +1,9 @@
 @extends('layouts.app')
-@section('title', 'Pemeriksaan Medis')
+@section('title', 'Pemeriksaan')
 @section('content')
 <div class="page-head">
     <div>
-        <h1>Pemeriksaan Medis</h1>
-        <p>Isi hasil pemeriksaan, resep (bisa lebih dari 1 obat), dan SKS bila diperlukan.</p>
+        <h1>Pemeriksaan</h1>
     </div>
     <a href="{{ route('dokter.dashboard') }}" class="btn btn-ghost btn-sm"><i class="bi bi-arrow-left"></i> Kembali</a>
 </div>

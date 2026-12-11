@@ -4,7 +4,6 @@
 <div class="page-head">
     <div>
         <h1>Pesan Antrean</h1>
-        <p>Pilih dokter dan sesi praktik, lalu tulis keluhan singkatmu.</p>
     </div>
     <div class="d-flex gap-2 align-items-center flex-wrap">
         <div class="poli-tabs">
@@ -12,7 +11,6 @@
             <a href="{{ route('mahasiswa.dokter', ['poli' => 'UMUM']) }}" class="{{ $poli === 'UMUM' ? 'active' : '' }}">Umum</a>
             <a href="{{ route('mahasiswa.dokter', ['poli' => 'GIGI']) }}" class="{{ $poli === 'GIGI' ? 'active' : '' }}">Gigi</a>
         </div>
-        <a href="{{ route('mahasiswa.dashboard') }}" class="btn btn-ghost btn-sm"><i class="bi bi-arrow-left"></i> Kembali</a>
     </div>
 </div>
 

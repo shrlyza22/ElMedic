@@ -1,17 +1,15 @@
 @extends('layouts.app')
-@section('title', 'Moderasi Ulasan')
+@section('title', 'Ulasan Dokter')
 @section('content')
 <div class="page-head">
     <div>
-        <h1>Moderasi Ulasan Dokter</h1>
-        <p>Tampilkan atau sembunyikan ulasan mahasiswa terhadap dokter.</p>
+        <h1>Ulasan Dokter</h1>
     </div>
-    <a href="{{ route('resepsionis.dashboard') }}" class="btn btn-ghost btn-sm"><i class="bi bi-arrow-left"></i> Kembali</a>
 </div>
 
 <div class="card">
     <div class="card-header-lite">
-        <h6><i class="bi bi-star-half text-danger"></i> Daftar Ulasan Mahasiswa</h6>
+        <h6><i class="bi bi-star-half text-danger"></i> Semua Ulasan</h6>
         <span class="tag">{{ $reviews->count() }} ulasan</span>
     </div>
     <div class="table-responsive">

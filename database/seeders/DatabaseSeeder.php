@@ -6,7 +6,6 @@ use Illuminate\Support\Facades\Hash;
 use App\Models\User;
 use App\Models\DoctorProfile;
 use App\Models\WeeklySchedule;
-use App\Models\Schedule;
 
 class DatabaseSeeder extends Seeder {
     public function run(): void {
@@ -44,23 +43,16 @@ class DatabaseSeeder extends Seeder {
             'foto' => 'images/satomi.jpg',
         ]);
 
-        $weekly = WeeklySchedule::create([
-            'doctor_id' => $dokter->id,
-            'hari' => 'Jumat',
-            'jam_mulai' => '08:00:00',
-            'jam_selesai' => '16:00:00',
-            'lintas_hari' => false,
-            'kuota' => 25
-        ]);
-
-        Schedule::create([
-            'doctor_id' => $dokter->id,
-            'weekly_schedule_id' => $weekly->id,
-            'mulai_pada' => now()->format('Y-m-d') . ' 08:00:00',
-            'selesai_pada' => now()->format('Y-m-d') . ' 16:00:00',
-            'kuota' => 25,
-            'status' => 'DIBUKA'
-        ]);
+        foreach (['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'] as $hari) {
+            WeeklySchedule::create([
+                'doctor_id' => $dokter->id,
+                'hari' => $hari,
+                'jam_mulai' => '08:00:00',
+                'jam_selesai' => '16:00:00',
+                'lintas_hari' => false,
+                'kuota' => 25,
+            ]);
+        }
 
         // 4. Dokter 2: drg. Minami Hamabe (Poli Gigi)
         $dokterGigi = User::create([
@@ -76,23 +68,16 @@ class DatabaseSeeder extends Seeder {
             'foto' => 'images/minami.jpg',
         ]);
 
-        $weeklyGigi = WeeklySchedule::create([
-            'doctor_id' => $dokterGigi->id,
-            'hari' => 'Jumat',
-            'jam_mulai' => '09:00:00',
-            'jam_selesai' => '15:00:00',
-            'lintas_hari' => false,
-            'kuota' => 15
-        ]);
-
-        Schedule::create([
-            'doctor_id' => $dokterGigi->id,
-            'weekly_schedule_id' => $weeklyGigi->id,
-            'mulai_pada' => now()->format('Y-m-d') . ' 09:00:00',
-            'selesai_pada' => now()->format('Y-m-d') . ' 15:00:00',
-            'kuota' => 15,
-            'status' => 'DIBUKA'
-        ]);
+        foreach (['Senin', 'Rabu', 'Jumat'] as $hari) {
+            WeeklySchedule::create([
+                'doctor_id' => $dokterGigi->id,
+                'hari' => $hari,
+                'jam_mulai' => '09:00:00',
+                'jam_selesai' => '15:00:00',
+                'lintas_hari' => false,
+                'kuota' => 15,
+            ]);
+        }
 
         // 5. Dokter 3: dr. Mei Nagano (Poli Umum - Sore)
         $dokterUmum2 = User::create([
@@ -108,22 +93,18 @@ class DatabaseSeeder extends Seeder {
             'foto' => 'images/mei.jpg',
         ]);
 
-        $weeklyUmum2 = WeeklySchedule::create([
-            'doctor_id' => $dokterUmum2->id,
-            'hari' => 'Jumat',
-            'jam_mulai' => '13:30:00',
-            'jam_selesai' => '18:00:00',
-            'lintas_hari' => false,
-            'kuota' => 20
-        ]);
+        foreach (['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'] as $hari) {
+            WeeklySchedule::create([
+                'doctor_id' => $dokterUmum2->id,
+                'hari' => $hari,
+                'jam_mulai' => '13:30:00',
+                'jam_selesai' => '18:00:00',
+                'lintas_hari' => false,
+                'kuota' => 20,
+            ]);
+        }
 
-        Schedule::create([
-            'doctor_id' => $dokterUmum2->id,
-            'weekly_schedule_id' => $weeklyUmum2->id,
-            'mulai_pada' => now()->format('Y-m-d') . ' 13:30:00',
-            'selesai_pada' => now()->format('Y-m-d') . ' 18:00:00',
-            'kuota' => 20,
-            'status' => 'DIBUKA'
-        ]);
+        // 6. Sesi praktik 7 hari ke depan dibuat otomatis dari pola mingguan
+        WeeklySchedule::buatSesi(today(), 7);
     }
 }

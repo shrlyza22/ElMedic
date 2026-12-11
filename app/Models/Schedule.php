@@ -20,6 +20,13 @@ class Schedule extends Model {
     public function queues() {
         return $this->hasMany(Queue::class);
     }
+    public function sudahBerakhir(): bool {
+        return $this->selesai_pada !== null && $this->selesai_pada->isPast();
+    }
+    /** Sesi yang masih bisa dipesan: belum berakhir. */
+    public function scopeBelumBerakhir($query) {
+        return $query->where('selesai_pada', '>', now());
+    }
     public function cekKetersediaan(): bool {
         if ($this->status !== 'DIBUKA') return false;
         $terdaftar = $this->queues()->whereNotIn('status', ['DIBATALKAN'])->count();

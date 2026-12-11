@@ -3,15 +3,13 @@
 @section('content')
 <div class="page-head">
     <div>
-        <h1>Verifikasi Resep & SKS</h1>
-        <p>Konfirmasi atau minta revisi resep obat, dan terbitkan SKS yang sudah disetujui dokter.</p>
+        <h1>Resep & SKS</h1>
     </div>
-    <a href="{{ route('resepsionis.dashboard') }}" class="btn btn-ghost btn-sm"><i class="bi bi-arrow-left"></i> Kembali</a>
 </div>
 
 <div class="card mb-4">
     <div class="card-header-lite">
-        <h6><i class="bi bi-capsule-pill text-danger"></i> Resep Menunggu Konfirmasi</h6>
+        <h6><i class="bi bi-capsule-pill text-danger"></i> Resep Masuk</h6>
         <span class="tag">{{ $prescriptions->count() }} resep</span>
     </div>
     <div class="table-responsive">
@@ -34,10 +32,12 @@
                     <td>@include('partials.status', ['status' => $rx->status])</td>
                     <td class="text-end">
                         <div class="d-inline-flex gap-1 align-items-center flex-wrap justify-content-end">
+                            @if($rx->status === 'DRAF')
                             <form action="{{ route('resepsionis.resep.konfirmasi', $rx->id) }}" method="POST" class="m-0">
                                 @csrf
                                 <button class="btn btn-sm btn-telkom"><i class="bi bi-check-lg"></i> Konfirmasi</button>
                             </form>
+                            @endif
                             <button type="button" class="btn btn-sm btn-soft" data-bs-toggle="collapse" data-bs-target="#revisi-{{ $rx->id }}">
                                 <i class="bi bi-pencil-square"></i> Minta Revisi
                             </button>

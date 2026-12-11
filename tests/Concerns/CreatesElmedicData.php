@@ -42,8 +42,8 @@ trait CreatesElmedicData
     {
         return Schedule::create(array_merge([
             'doctor_id' => $dokter->id,
-            'mulai_pada' => now()->setTime(8, 0),
-            'selesai_pada' => now()->setTime(16, 0),
+            'mulai_pada' => today(),
+            'selesai_pada' => today()->endOfDay(),
             'kuota' => 20,
             'status' => 'DIBUKA',
         ], $overrides));

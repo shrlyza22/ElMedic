@@ -13,10 +13,6 @@
         <h1>Panel Antrean</h1>
         <p>{{ now()->translatedFormat('l, d F Y') }}</p>
     </div>
-    <div class="d-flex gap-2">
-        <a href="{{ route('resepsionis.jadwal') }}" class="btn btn-ghost btn-sm"><i class="bi bi-calendar-week"></i> Jadwal & Libur</a>
-        <a href="{{ route('resepsionis.resep_sks') }}" class="btn btn-soft btn-sm"><i class="bi bi-clipboard2-check"></i> Verifikasi Resep & SKS</a>
-    </div>
 </div>
 
 @if($schedules->isEmpty())
@@ -63,7 +59,7 @@
         </div>
         <div class="col-lg-7">
             <div class="card h-100">
-                <div class="card-header-lite"><h6><i class="bi bi-person-plus-fill text-danger"></i> Daftarkan Pasien Walk-In</h6></div>
+                <div class="card-header-lite"><h6><i class="bi bi-person-plus-fill text-danger"></i> Pasien Walk-In</h6></div>
                 <div class="card-body-lite">
                     <form action="{{ route('resepsionis.walkin') }}" method="POST" class="row g-3">
                         @csrf

@@ -10,10 +10,18 @@ class SickNote extends Model {
         return $this->belongsTo(MedicalRecord::class);
     }
 
+    /**
+     * Nomor surat berurutan per bulan terbit: SKS/YYYY/MM/0001.
+     * Diambil dari nomor terakhir yang sudah diterbitkan, bukan dari jumlah SKS yang dibuat,
+     * sehingga urutan penerbitan yang berbeda dari urutan pembuatan tidak menghasilkan nomor ganda.
+     */
     public static function generateNomorSurat(): string {
-        $year = now()->format('Y');
-        $month = now()->format('m');
-        $count = self::whereYear('created_at', $year)->whereMonth('created_at', $month)->count() + 1;
-        return sprintf('SKS/%s/%s/%04d', $year, $month, $count);
+        $prefix = sprintf('SKS/%s/%s/', now()->format('Y'), now()->format('m'));
+        $terakhir = self::where('nomor_surat', 'like', $prefix . '%')
+            ->orderByDesc('nomor_surat')
+            ->value('nomor_surat');
+        $urut = $terakhir ? ((int) substr($terakhir, strlen($prefix))) + 1 : 1;
+
+        return $prefix . sprintf('%04d', $urut);
     }
 }

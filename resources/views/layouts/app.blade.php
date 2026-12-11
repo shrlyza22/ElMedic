@@ -20,13 +20,13 @@
         ],
         'resepsionis' => [
             ['resepsionis.dashboard', 'bi-people', 'Antrean'],
-            ['resepsionis.jadwal', 'bi-calendar-week', 'Dokter & Jadwal'],
+            ['resepsionis.jadwal', 'bi-calendar-week', 'Jadwal Dokter'],
             ['resepsionis.resep_sks', 'bi-clipboard2-check', 'Resep & SKS'],
             ['resepsionis.ulasan', 'bi-star-half', 'Ulasan'],
         ],
         'dokter' => [
             ['dokter.dashboard', 'bi-clipboard2-pulse', 'Antrean Pasien'],
-            ['dokter.riwayat', 'bi-journal-check', 'Riwayat & Revisi'],
+            ['dokter.riwayat', 'bi-journal-check', 'Riwayat'],
         ],
         default => [],
     };
@@ -77,7 +77,7 @@
     </div>
 </nav>
 
-<main class="container py-4">
+<main class="em-main container py-4">
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
             <i class="bi bi-check-circle-fill"></i><div class="flex-grow-1">{{ session('success') }}</div>
@@ -102,7 +102,11 @@
     @yield('content')
 </main>
 
-<footer class="em-footer">© {{ date('Y') }} elMedic · Klinik Pratama TelkoMedika, Telkom University</footer>
+<footer class="em-footer">
+    <div class="container text-center">
+        <span class="text-nowrap">© {{ date('Y') }} elMedic</span> · <span class="text-nowrap">Klinik Pratama TelkoMedika</span> · <span class="text-nowrap">Telkom University</span>
+    </div>
+</footer>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 @yield('scripts')
 </body>

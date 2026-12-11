@@ -51,7 +51,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="6"><div class="empty"><i class="bi bi-inbox"></i>Belum ada pasien di antrean hari ini.</div></td></tr>
+                <tr><td colspan="6"><div class="empty"><i class="bi bi-inbox"></i>Belum ada pasien hari ini.</div></td></tr>
             @endforelse
             </tbody>
         </table>

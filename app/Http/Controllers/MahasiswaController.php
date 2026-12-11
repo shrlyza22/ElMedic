@@ -27,6 +27,8 @@ class MahasiswaController extends Controller {
         $schedules = Schedule::with(['doctor.doctorProfile'])
             ->whereDate('mulai_pada', today())
             ->where('status', 'DIBUKA')
+            ->belumBerakhir()
+            ->orderBy('mulai_pada')
             ->get();
 
         return view('mahasiswa.dashboard', compact('user', 'activeQueue', 'estimasi', 'schedules'));
@@ -39,7 +41,7 @@ class MahasiswaController extends Controller {
                 'doctorProfile',
                 'weeklySchedules',
                 'schedules' => function ($q) {
-                    $q->whereDate('mulai_pada', '>=', today())->where('status', 'DIBUKA');
+                    $q->belumBerakhir()->where('status', 'DIBUKA')->orderBy('mulai_pada');
                 },
             ])
             ->when($poli, function ($q) use ($poli) {
@@ -96,6 +98,10 @@ class MahasiswaController extends Controller {
         return DB::transaction(function () use ($request, $user) {
             $schedule = Schedule::with('doctor.doctorProfile')->lockForUpdate()->findOrFail($request->schedule_id);
             $poli = $schedule->doctor->doctorProfile->jenis_poli ?? 'UMUM';
+
+            if ($schedule->sudahBerakhir()) {
+                return back()->with('error', 'Sesi ini sudah berakhir. Pilih sesi lain.');
+            }
 
             if (Holiday::cekHariLibur($schedule->mulai_pada, $poli)) {
                 return back()->with('error', 'Jadwal jatuh pada hari libur poli.');

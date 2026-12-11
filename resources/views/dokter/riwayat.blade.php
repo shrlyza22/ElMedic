@@ -1,12 +1,10 @@
 @extends('layouts.app')
-@section('title', 'Riwayat & Revisi')
+@section('title', 'Riwayat Pemeriksaan')
 @section('content')
 <div class="page-head">
     <div>
-        <h1>Riwayat Pemeriksaan & Revisi</h1>
-        <p>Ubah diagnosis/tindakan atau revisi draf resep yang diminta resepsionis.</p>
+        <h1>Riwayat Pemeriksaan</h1>
     </div>
-    <a href="{{ route('dokter.dashboard') }}" class="btn btn-ghost btn-sm"><i class="bi bi-arrow-left"></i> Kembali</a>
 </div>
 
 @forelse($riwayat as $q)

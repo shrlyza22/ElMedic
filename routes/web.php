@@ -8,6 +8,8 @@ use App\Http\Controllers\DokterController;
 Route::get('/', fn() => redirect()->route('login'));
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1')->name('register.post');
 Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('auth.google');
 Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -44,10 +46,12 @@ Route::middleware('auth')->group(function () {
         Route::delete('/jadwal/{weeklySchedule}', [ResepsionisController::class, 'destroyJadwalMingguan'])->name('jadwal.destroy');
 
         Route::post('/sesi', [ResepsionisController::class, 'storeSesi'])->name('sesi.store');
+        Route::post('/sesi/otomatis', [ResepsionisController::class, 'buatSesiOtomatis'])->name('sesi.otomatis');
         Route::patch('/sesi/{schedule}/toggle', [ResepsionisController::class, 'toggleSesi'])->name('sesi.toggle');
         Route::delete('/sesi/{schedule}', [ResepsionisController::class, 'destroySesi'])->name('sesi.destroy');
 
         Route::post('/holiday', [ResepsionisController::class, 'storeHoliday'])->name('holiday.store');
+        Route::put('/holiday/{holiday}', [ResepsionisController::class, 'updateHoliday'])->name('holiday.update');
         Route::delete('/holiday/{holiday}', [ResepsionisController::class, 'destroyHoliday'])->name('holiday.destroy');
 
         Route::get('/resep-sks', [ResepsionisController::class, 'resepDanSKS'])->name('resep_sks');

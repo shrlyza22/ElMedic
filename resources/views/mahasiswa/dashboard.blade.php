@@ -32,8 +32,8 @@
         <div class="d-flex gap-3 align-items-start">
             <span class="stat-icon" style="background:var(--em-red-soft);color:var(--em-red)"><i class="bi bi-person-lines-fill"></i></span>
             <div class="flex-grow-1">
-                <h6 class="fw-bold mb-1">Lengkapi profil dulu, yuk</h6>
-                <p class="text-muted mb-3">NIM dan program studi wajib diisi sebelum kamu bisa memesan antrean.</p>
+                <h6 class="fw-bold mb-1">Lengkapi profil</h6>
+                <p class="text-muted mb-3">Isi NIM dan prodi sebelum pesan antrean.</p>
                 <form action="{{ route('profil.lengkapi') }}" method="POST" class="row g-2">
                     @csrf
                     <div class="col-md-4"><input type="text" name="nim" value="{{ old('nim') }}" class="form-control" placeholder="NIM (cth: 103032400086)" required></div>
@@ -95,8 +95,7 @@
             <div class="card h-100">
                 <div class="empty my-auto">
                     <i class="bi bi-ticket-perforated"></i>
-                    <div class="fw-semibold text-body mb-1">Belum ada antrean aktif</div>
-                    <p class="mb-3 small">Pesan nomor antrean agar tidak perlu menunggu lama di klinik.</p>
+                    <div class="fw-semibold text-body mb-3">Belum ada antrean aktif</div>
                     <a href="{{ route('mahasiswa.dokter') }}" class="btn btn-telkom btn-sm">Pesan Sekarang</a>
                 </div>
             </div>
@@ -106,7 +105,7 @@
     <div class="col-lg-7">
         <div class="card h-100">
             <div class="card-header-lite">
-                <h6><i class="bi bi-calendar-check text-danger"></i> Sesi Praktik Buka Hari Ini</h6>
+                <h6><i class="bi bi-calendar-check text-danger"></i> Sesi Hari Ini</h6>
                 <span class="tag">{{ now()->translatedFormat('l, d M Y') }}</span>
             </div>
             @forelse($schedules as $s)
@@ -134,7 +133,7 @@
                     </div>
                 </div>
             @empty
-                <div class="empty"><i class="bi bi-calendar-x"></i>Tidak ada sesi praktik yang dibuka hari ini.</div>
+                <div class="empty"><i class="bi bi-calendar-x"></i>Belum ada sesi hari ini.</div>
             @endforelse
         </div>
     </div>
