@@ -65,7 +65,8 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    // Klinik berada di Bandung (WIB). Dipakai untuk cek sesi berakhir, waktu antrean, dan tanggal SKS.
+    'timezone' => env('APP_TIMEZONE', 'Asia/Jakarta'),
 
     /*
     |--------------------------------------------------------------------------
@@ -78,7 +79,8 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    // Aplikasi berbahasa Indonesia: nama hari/bulan (translatedFormat) ditampilkan dalam bahasa Indonesia.
+    'locale' => 'id',
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 

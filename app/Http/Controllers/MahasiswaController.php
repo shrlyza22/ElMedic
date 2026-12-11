@@ -156,7 +156,7 @@ class MahasiswaController extends Controller {
         $sickNote->load('medicalRecord.queue.mahasiswa', 'medicalRecord.queue.schedule.doctor');
 
         $pdf = Pdf::loadView('pdf.sks', compact('sickNote'));
-        return $pdf->download('SKS_' . str_replace('/', '_', $sickNote->nomor_surat) . '.pdf');
+        return $pdf->download(str_replace('/', '_', $sickNote->nomor_surat) . '.pdf');
     }
 
     public function unduhResep(MedicalRecord $medicalRecord) {

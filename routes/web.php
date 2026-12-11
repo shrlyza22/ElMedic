@@ -71,6 +71,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/riwayat', [DokterController::class, 'riwayat'])->name('riwayat');
         Route::put('/rekam-medis/{medicalRecord}', [DokterController::class, 'updateRekamMedis'])->name('rekam_medis.update');
         Route::put('/resep/{prescription}', [DokterController::class, 'updateResep'])->name('resep.update');
+        Route::post('/rekam-medis/{medicalRecord}/sks', [DokterController::class, 'ajukanSKS'])->name('sks.ajukan');
         Route::delete('/resep/{prescription}', [DokterController::class, 'destroyResep'])->name('resep.destroy');
     });
 });

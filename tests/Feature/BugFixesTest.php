@@ -20,6 +20,19 @@ class BugFixesTest extends TestCase
         parent::tearDown();
     }
 
+    // ---------- Zona waktu & bahasa ----------
+
+    public function test_aplikasi_memakai_waktu_wib_dan_bahasa_indonesia(): void
+    {
+        $this->assertSame('Asia/Jakarta', config('app.timezone'));
+        $this->assertSame('Jumat', now()->parse('2026-12-11')->translatedFormat('l'));
+
+        // 17:30 WIB = 10:30 UTC: sesi 08:00–16:00 WIB harus sudah berakhir
+        $this->travelTo(now()->parse('2026-12-11 10:30:00', 'UTC'));
+        $sesi = $this->makeSchedule($this->makeDokter(), ['mulai_pada' => '2026-12-11 08:00', 'selesai_pada' => '2026-12-11 16:00']);
+        $this->assertTrue($sesi->sudahBerakhir());
+    }
+
     // ---------- Sesi yang sudah berakhir ----------
 
     public function test_mahasiswa_tidak_bisa_memesan_sesi_yang_sudah_berakhir(): void
@@ -105,6 +118,56 @@ class BugFixesTest extends TestCase
 
         $this->assertSame('SKS/2026/12/0001', $des->fresh()->nomor_surat);
         $this->assertSame('SKS/2027/01/0001', $jan->fresh()->nomor_surat);
+    }
+
+    // ---------- SKS tidak terbuang & bisa diajukan belakangan ----------
+
+    public function test_sks_tersimpan_walau_hanya_jumlah_hari_yang_diisi(): void
+    {
+        $dokter = $this->makeDokter();
+        $queue = $this->makeQueue($this->makeMahasiswa(), $this->makeSchedule($dokter), ['status' => 'DIPANGGIL']);
+
+        $this->actingAs($dokter)->post(route('dokter.periksa.simpan', $queue), [
+            'keluhan' => 'Demam', 'diagnosis' => 'ISPA', 'tindakan' => 'Istirahat',
+            'jumlah_hari_sks' => 2,
+        ])->assertRedirect(route('dokter.dashboard'));
+
+        $sks = SickNote::firstOrFail();
+        $this->assertSame('DISETUJUI', $sks->status);
+        $this->assertSame(today()->toDateString(), substr((string) $sks->tanggal_mulai, 0, 10));
+        $this->assertSame(today()->addDay()->toDateString(), substr((string) $sks->tanggal_selesai, 0, 10));
+    }
+
+    public function test_alur_sks_diajukan_belakangan_sampai_bisa_diunduh(): void
+    {
+        $dokter = $this->makeDokter();
+        $mahasiswa = $this->makeMahasiswa();
+        $record = $this->makeFinishedVisit($mahasiswa, $dokter); // selesai tanpa SKS
+
+        // Dokter lain tidak boleh
+        $this->actingAs($this->makeDokter())->post(route('dokter.sks.ajukan', $record), ['jumlah_hari_sks' => 2])->assertForbidden();
+
+        // Dokter pemeriksa mengajukan dari halaman riwayat
+        $this->actingAs($dokter)->get(route('dokter.riwayat'))->assertSee('Ajukan SKS');
+        $this->actingAs($dokter)->post(route('dokter.sks.ajukan', $record), ['jumlah_hari_sks' => 3])
+            ->assertSessionHas('success');
+        $sks = $record->fresh()->sickNote;
+        $this->assertSame('DISETUJUI', $sks->status);
+
+        // Belum terbit: mahasiswa belum bisa unduh, riwayat menampilkan status menunggu
+        $this->actingAs($mahasiswa)->get(route('mahasiswa.riwayat'))->assertSee('SKS menunggu diterbitkan');
+        $this->actingAs($mahasiswa)->get(route('mahasiswa.sks.unduh', $sks))->assertForbidden();
+
+        // Resepsionis menerbitkan, mahasiswa bisa unduh
+        $this->actingAs($this->makeUser('resepsionis'))->post(route('resepsionis.sks.terbitkan', $sks))->assertSessionHas('success');
+        $this->actingAs($mahasiswa)->get(route('mahasiswa.riwayat'))->assertSee('Unduh SKS');
+        $this->actingAs($mahasiswa)->get(route('mahasiswa.sks.unduh', $sks))
+            ->assertOk()->assertHeader('content-type', 'application/pdf');
+
+        // Sudah terbit: dokter tidak bisa mengubah lagi
+        $this->actingAs($dokter)->post(route('dokter.sks.ajukan', $record), ['jumlah_hari_sks' => 5])
+            ->assertSessionHas('error', 'SKS sudah diterbitkan dan tidak dapat diubah.');
+        $this->assertSame(3, (int) $sks->fresh()->jumlah_hari);
     }
 
     // ---------- Sesi ganda & edit hari libur ----------

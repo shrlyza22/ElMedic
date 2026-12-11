@@ -75,9 +75,9 @@
                 <div class="card-body-lite">
                     <div class="row g-3">
                         <div class="col-md-6"><label class="form-label">Jumlah Hari (1–7)</label><input type="number" name="jumlah_hari_sks" min="1" max="7" value="{{ old('jumlah_hari_sks') }}" class="form-control" placeholder="2"></div>
-                        <div class="col-md-6"><label class="form-label">Tanggal Mulai</label><input type="date" name="tanggal_mulai_sks" value="{{ old('tanggal_mulai_sks') }}" class="form-control"></div>
+                        <div class="col-md-6"><label class="form-label">Tanggal Mulai</label><input type="date" name="tanggal_mulai_sks" value="{{ old('tanggal_mulai_sks', today()->toDateString()) }}" class="form-control"></div>
                     </div>
-                    <div class="form-text mt-2">Isi kedua kolom untuk mengajukan SKS. Kosongkan jika pasien tidak memerlukan.</div>
+                    <div class="form-text mt-2">Isi jumlah hari untuk mengajukan SKS. Kosongkan jika pasien tidak memerlukan.</div>
                 </div>
             </div>
 

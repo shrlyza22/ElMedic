@@ -101,19 +101,9 @@ class DokterController extends Controller {
                 }
             }
 
-            if ($request->filled('jumlah_hari_sks') && $request->filled('tanggal_mulai_sks')) {
-                $mulai = Carbon::parse($request->tanggal_mulai_sks);
-                $selesai = $mulai->copy()->addDays((int) $request->jumlah_hari_sks - 1);
-
-                SickNote::updateOrCreate(
-                    ['medical_record_id' => $record->id],
-                    [
-                        'jumlah_hari' => $request->jumlah_hari_sks,
-                        'tanggal_mulai' => $mulai->toDateString(),
-                        'tanggal_selesai' => $selesai->toDateString(),
-                        'status' => 'DISETUJUI'
-                    ]
-                );
+            // SKS diajukan cukup dengan mengisi jumlah hari; tanggal mulai default hari ini
+            if ($request->filled('jumlah_hari_sks')) {
+                $this->setujuiSKS($record, (int) $request->jumlah_hari_sks, $request->tanggal_mulai_sks);
             }
 
             $queue->update([
@@ -181,6 +171,26 @@ class DokterController extends Controller {
         return back()->with('success', 'Resep berhasil direvisi dan dikirim ulang untuk konfirmasi resepsionis.');
     }
 
+    /** Mengajukan / mengubah SKS setelah pemeriksaan selesai (misalnya dokter lupa mengisinya). */
+    public function ajukanSKS(Request $request, MedicalRecord $medicalRecord) {
+        Gate::authorize('update', $medicalRecord);
+
+        if ($medicalRecord->sickNote?->status === 'DITERBITKAN') {
+            return back()->with('error', 'SKS sudah diterbitkan dan tidak dapat diubah.');
+        }
+
+        $request->validate([
+            'jumlah_hari_sks' => 'required|integer|min:1|max:7',
+            'tanggal_mulai_sks' => 'nullable|date',
+        ], [
+            'jumlah_hari_sks.required' => 'Isi jumlah hari istirahat untuk SKS.',
+        ]);
+
+        $this->setujuiSKS($medicalRecord, (int) $request->jumlah_hari_sks, $request->tanggal_mulai_sks);
+
+        return back()->with('success', 'SKS disetujui dan dikirim ke resepsionis untuk diterbitkan.');
+    }
+
     public function destroyResep(Prescription $prescription) {
         Gate::authorize('delete', $prescription);
 
@@ -190,5 +200,19 @@ class DokterController extends Controller {
 
         $prescription->delete();
         return back()->with('success', 'Draf resep berhasil dihapus.');
+    }
+
+    private function setujuiSKS(MedicalRecord $record, int $jumlahHari, ?string $tanggalMulai): void {
+        $mulai = $tanggalMulai ? Carbon::parse($tanggalMulai) : today();
+
+        SickNote::updateOrCreate(
+            ['medical_record_id' => $record->id],
+            [
+                'jumlah_hari' => $jumlahHari,
+                'tanggal_mulai' => $mulai->toDateString(),
+                'tanggal_selesai' => $mulai->copy()->addDays($jumlahHari - 1)->toDateString(),
+                'status' => 'DISETUJUI',
+            ]
+        );
     }
 }

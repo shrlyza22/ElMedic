@@ -42,6 +42,27 @@
                         <button class="btn btn-sm btn-soft"><i class="bi bi-save"></i> Simpan Perubahan Rekam Medis</button>
                     </div>
                 </form>
+
+                <div class="section-label mt-4 mb-2">Surat Keterangan Sakit</div>
+                @if($rec->sickNote?->status === 'DITERBITKAN')
+                    <div class="small"><i class="bi bi-check-circle-fill text-success"></i> Diterbitkan · {{ $rec->sickNote->nomor_surat }} · {{ $rec->sickNote->jumlah_hari }} hari</div>
+                @else
+                    <form action="{{ route('dokter.sks.ajukan', $rec->id) }}" method="POST" class="row g-2 align-items-end">
+                        @csrf
+                        <div class="col-4">
+                            <label class="form-label small mb-1">Jumlah hari</label>
+                            <input type="number" name="jumlah_hari_sks" min="1" max="7" value="{{ $rec->sickNote->jumlah_hari ?? '' }}" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-8">
+                            <label class="form-label small mb-1">Tanggal mulai</label>
+                            <input type="date" name="tanggal_mulai_sks" value="{{ $rec->sickNote ? \Carbon\Carbon::parse($rec->sickNote->tanggal_mulai)->toDateString() : today()->toDateString() }}" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-12">
+                            <button class="btn btn-sm btn-soft"><i class="bi bi-file-earmark-plus"></i> {{ $rec->sickNote ? 'Ubah SKS' : 'Ajukan SKS' }}</button>
+                            @if($rec->sickNote)<span class="small text-muted ms-2">Menunggu diterbitkan resepsionis</span>@endif
+                        </div>
+                    </form>
+                @endif
             </div>
 
             <div class="col-lg-7">
