@@ -62,6 +62,13 @@
                             @if($rec->sickNote)<span class="small text-muted ms-2">Menunggu diterbitkan resepsionis</span>@endif
                         </div>
                     </form>
+                    @if($rec->sickNote)
+                        <form action="{{ route('dokter.sks.batal', $rec->id) }}" method="POST" class="mt-2" onsubmit="return confirm('Batalkan pengajuan SKS ini?')">
+                            @csrf
+                            @method('DELETE')
+                            <button class="btn btn-sm btn-ghost text-danger p-0"><i class="bi bi-x-circle"></i> Batalkan SKS</button>
+                        </form>
+                    @endif
                 @endif
             </div>
 
@@ -98,8 +105,17 @@
                         @endif
                     </div>
                 @empty
-                    <div class="text-muted small">Tidak ada resep obat untuk kunjungan ini.</div>
+                    <div class="text-muted small mb-2">Tidak ada resep obat untuk kunjungan ini.</div>
                 @endforelse
+
+                <form action="{{ route('dokter.resep.store', $rec->id) }}" method="POST" class="row g-2 align-items-end mt-1">
+                    @csrf
+                    <div class="col-12 small fw-semibold">Tambah obat</div>
+                    <div class="col-md-4"><input type="text" name="nama_obat" class="form-control form-control-sm" placeholder="Nama obat" required></div>
+                    <div class="col-md-3"><input type="text" name="dosis" class="form-control form-control-sm" placeholder="Dosis" required></div>
+                    <div class="col-md-3"><input type="text" name="aturan_pakai" class="form-control form-control-sm" placeholder="Aturan pakai" required></div>
+                    <div class="col-md-2"><button class="btn btn-sm btn-soft w-100" title="Tambah obat"><i class="bi bi-plus-lg"></i></button></div>
+                </form>
             </div>
         </div>
     </div>

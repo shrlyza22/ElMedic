@@ -335,6 +335,7 @@
                     <td>@include('partials.status', ['status' => $s->status])</td>
                     <td class="text-end">
                         <div class="d-inline-flex gap-1">
+                            <button type="button" class="btn btn-sm btn-ghost" data-bs-toggle="collapse" data-bs-target="#edit-sesi-{{ $s->id }}" title="Ubah"><i class="bi bi-pencil"></i></button>
                             <form action="{{ route('resepsionis.sesi.toggle', $s->id) }}" method="POST" class="m-0">
                                 @csrf
                                 @method('PATCH')
@@ -350,6 +351,31 @@
                                 </form>
                             @endif
                         </div>
+                    </td>
+                </tr>
+                <tr class="collapse" id="edit-sesi-{{ $s->id }}">
+                    <td colspan="5" class="bg-light">
+                        <form action="{{ route('resepsionis.sesi.update', $s->id) }}" method="POST" class="row g-2 align-items-end p-2">
+                            @csrf
+                            @method('PUT')
+                            <div class="col-sm-3">
+                                <label class="form-label small mb-1">Jam mulai</label>
+                                <input type="time" name="jam_mulai" value="{{ $s->mulai_pada->format('H:i') }}" class="form-control form-control-sm" required {{ $s->queues_count ? 'readonly' : '' }}>
+                            </div>
+                            <div class="col-sm-3">
+                                <label class="form-label small mb-1">Jam selesai</label>
+                                <input type="time" name="jam_selesai" value="{{ $s->selesai_pada->format('H:i') }}" class="form-control form-control-sm" required {{ $s->queues_count ? 'readonly' : '' }}>
+                            </div>
+                            <div class="col-sm-2">
+                                <label class="form-label small mb-1">Kuota</label>
+                                <input type="number" name="kuota" min="{{ max(1, $s->queues_count) }}" value="{{ $s->kuota }}" class="form-control form-control-sm" required>
+                            </div>
+                            @if(!$s->mulai_pada->isSameDay($s->selesai_pada))<input type="hidden" name="lintas_hari" value="1">@endif
+                            <div class="col-sm-4">
+                                <button class="btn btn-sm btn-telkom"><i class="bi bi-save"></i> Simpan</button>
+                                @if($s->queues_count)<div class="form-text">Sudah ada pasien, jam tidak bisa diubah.</div>@endif
+                            </div>
+                        </form>
                     </td>
                 </tr>
             @empty

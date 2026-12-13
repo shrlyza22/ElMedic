@@ -1,6 +1,7 @@
 <?php
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\MahasiswaController;
 use App\Http\Controllers\ResepsionisController;
 use App\Http\Controllers\DokterController;
@@ -15,6 +16,9 @@ Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallbac
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/profil', [ProfilController::class, 'show'])->name('profil');
+    Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
+    Route::put('/profil/password', [ProfilController::class, 'updatePassword'])->name('profil.password');
     Route::post('/profil/lengkapi', [AuthController::class, 'lengkapiProfil'])->name('profil.lengkapi');
 
     // Role: Mahasiswa
@@ -25,6 +29,7 @@ Route::middleware('auth')->group(function () {
         Route::patch('/antrean/{queue}/batal', [MahasiswaController::class, 'batalkanAntrean'])->name('antrean.batal');
         Route::get('/riwayat', [MahasiswaController::class, 'riwayat'])->name('riwayat');
         Route::post('/ulasan/{queue}', [MahasiswaController::class, 'beriUlasan'])->name('ulasan');
+        Route::delete('/ulasan/{queue}', [MahasiswaController::class, 'hapusUlasan'])->name('ulasan.hapus');
         Route::get('/sks/{sickNote}/unduh', [MahasiswaController::class, 'unduhSKS'])->name('sks.unduh');
         Route::get('/resep/{medicalRecord}/unduh', [MahasiswaController::class, 'unduhResep'])->name('resep.unduh');
     });
@@ -47,6 +52,7 @@ Route::middleware('auth')->group(function () {
 
         Route::post('/sesi', [ResepsionisController::class, 'storeSesi'])->name('sesi.store');
         Route::post('/sesi/otomatis', [ResepsionisController::class, 'buatSesiOtomatis'])->name('sesi.otomatis');
+        Route::put('/sesi/{schedule}', [ResepsionisController::class, 'updateSesi'])->name('sesi.update');
         Route::patch('/sesi/{schedule}/toggle', [ResepsionisController::class, 'toggleSesi'])->name('sesi.toggle');
         Route::delete('/sesi/{schedule}', [ResepsionisController::class, 'destroySesi'])->name('sesi.destroy');
 
@@ -73,5 +79,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/resep/{prescription}', [DokterController::class, 'updateResep'])->name('resep.update');
         Route::post('/rekam-medis/{medicalRecord}/sks', [DokterController::class, 'ajukanSKS'])->name('sks.ajukan');
         Route::delete('/resep/{prescription}', [DokterController::class, 'destroyResep'])->name('resep.destroy');
+        Route::post('/rekam-medis/{medicalRecord}/resep', [DokterController::class, 'storeResep'])->name('resep.store');
+        Route::delete('/rekam-medis/{medicalRecord}/sks', [DokterController::class, 'batalkanSKS'])->name('sks.batal');
     });
 });

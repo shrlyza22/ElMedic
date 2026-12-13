@@ -66,21 +66,31 @@
                 <span class="text-muted small">Ulasanmu:</span>
                 <span class="stars-static">{{ str_repeat('★', $q->review->rating) }}{{ str_repeat('☆', 5 - $q->review->rating) }}</span>
                 @if($q->review->komentar)<span class="small">“{{ $q->review->komentar }}”</span>@endif
+                @unless($q->review->status_tampil)<span class="tag">Disembunyikan klinik</span>@endunless
+                <div class="ms-auto d-flex gap-1">
+                    <button type="button" class="btn btn-sm btn-ghost" data-bs-toggle="collapse" data-bs-target="#edit-rev-{{ $q->id }}"><i class="bi bi-pencil"></i> Ubah</button>
+                    <form action="{{ route('mahasiswa.ulasan.hapus', $q->id) }}" method="POST" class="m-0" onsubmit="return confirm('Hapus ulasan ini?')">
+                        @csrf
+                        @method('DELETE')
+                        <button class="btn btn-sm btn-ghost text-danger"><i class="bi bi-trash"></i></button>
+                    </form>
+                </div>
             </div>
-        @else
+        @endif
+        <div class="{{ $q->review ? 'collapse mt-2' : '' }}" id="edit-rev-{{ $q->id }}">
             <form action="{{ route('mahasiswa.ulasan', $q->id) }}" method="POST" class="d-flex align-items-center gap-3 flex-wrap">
                 @csrf
-                <span class="small fw-semibold">Beri ulasan</span>
+                <span class="small fw-semibold">{{ $q->review ? 'Ubah ulasan' : 'Beri ulasan' }}</span>
                 <div class="star-rating">
                     @for($i = 5; $i >= 1; $i--)
-                        <input type="radio" id="star{{ $q->id }}-{{ $i }}" name="rating" value="{{ $i }}" {{ $i === 5 ? 'checked' : '' }}>
+                        <input type="radio" id="star{{ $q->id }}-{{ $i }}" name="rating" value="{{ $i }}" {{ $i === ($q->review->rating ?? 5) ? 'checked' : '' }}>
                         <label for="star{{ $q->id }}-{{ $i }}" title="{{ $i }} bintang">★</label>
                     @endfor
                 </div>
-                <input type="text" name="komentar" maxlength="500" class="form-control form-control-sm flex-grow-1" style="min-width:200px;width:auto" placeholder="Bagaimana pelayanan dokternya?">
-                <button class="btn btn-soft btn-sm">Kirim</button>
+                <input type="text" name="komentar" maxlength="500" value="{{ $q->review->komentar ?? '' }}" class="form-control form-control-sm flex-grow-1" style="min-width:200px;width:auto" placeholder="Bagaimana pelayanan dokternya?">
+                <button class="btn btn-soft btn-sm">{{ $q->review ? 'Simpan' : 'Kirim' }}</button>
             </form>
-        @endif
+        </div>
     </div>
 </div>
 @empty

@@ -48,7 +48,7 @@
         </div>
 
         <div class="d-flex align-items-center gap-3">
-            <div class="d-flex align-items-center gap-2">
+            <a href="{{ route('profil') }}" class="d-flex align-items-center gap-2 text-reset text-decoration-none" title="Profil">
                 @if($u->foto)
                  <img src="{{ asset($u->foto) }}" alt="Foto" class="em-avatar object-fit-cover" style="padding:0;">
                 @else
@@ -58,7 +58,7 @@
                     <div class="fw-semibold small">{{ \Illuminate\Support\Str::limit($u->nama, 24) }}</div>
                     <span class="role-chip">{{ strtoupper($u->role) }}</span>
                 </div>
-            </div>
+            </a>
             <form action="{{ route('logout') }}" method="POST" class="m-0">
                 @csrf
                 <button class="btn btn-ghost btn-sm" title="Keluar"><i class="bi bi-box-arrow-right"></i><span class="d-none d-sm-inline"> Keluar</span></button>
