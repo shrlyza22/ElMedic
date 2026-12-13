@@ -13,6 +13,7 @@ use Carbon\Carbon;
 
 class DokterController extends Controller {
     public function dashboard() {
+        Queue::tutupSesiBerakhir();
         $queues = Queue::with(['mahasiswa', 'schedule'])
             ->whereHas('schedule', fn($q) => $q->where('doctor_id', Auth::id())->whereDate('mulai_pada', today()))
             ->orderBy('nomor_urut')
@@ -189,6 +190,43 @@ class DokterController extends Controller {
         $this->setujuiSKS($medicalRecord, (int) $request->jumlah_hari_sks, $request->tanggal_mulai_sks);
 
         return back()->with('success', 'SKS disetujui dan dikirim ke resepsionis untuk diterbitkan.');
+    }
+
+    /** Menambah obat ke resep setelah pemeriksaan selesai. */
+    public function storeResep(Request $request, MedicalRecord $medicalRecord) {
+        Gate::authorize('update', $medicalRecord);
+
+        $request->validate([
+            'nama_obat' => 'required|string|max:150',
+            'dosis' => 'required|string|max:100',
+            'aturan_pakai' => 'required|string|max:200',
+        ]);
+
+        $medicalRecord->prescriptions()->create([
+            'nama_obat' => $request->nama_obat,
+            'dosis' => $request->dosis,
+            'aturan_pakai' => $request->aturan_pakai,
+            'status' => 'DRAF',
+            'status_tampil' => false,
+        ]);
+
+        return back()->with('success', 'Obat ditambahkan dan dikirim ke resepsionis untuk dikonfirmasi.');
+    }
+
+    /** Membatalkan SKS yang belum diterbitkan. */
+    public function batalkanSKS(MedicalRecord $medicalRecord) {
+        Gate::authorize('update', $medicalRecord);
+
+        $sks = $medicalRecord->sickNote;
+        if (!$sks) {
+            return back()->with('error', 'Kunjungan ini tidak memiliki SKS.');
+        }
+        if ($sks->status === 'DITERBITKAN') {
+            return back()->with('error', 'SKS sudah diterbitkan dan tidak dapat dibatalkan.');
+        }
+
+        $sks->delete();
+        return back()->with('success', 'Pengajuan SKS dibatalkan.');
     }
 
     public function destroyResep(Prescription $prescription) {

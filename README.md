@@ -68,16 +68,42 @@ Mahasiswa baru juga bisa mendaftar sendiri di `/register` (khusus email `telkomu
 ## Fitur Utama
 - **Mahasiswa:** daftar akun, pesan antrean per dokter, lihat nomor & estimasi tunggu, riwayat kunjungan, unduh SKS dan resep (PDF), beri ulasan dokter.
 - **Resepsionis:** kelola dokter, jadwal mingguan, sesi praktik, dan hari libur; daftarkan pasien walk-in; panggil antrean; konfirmasi atau minta revisi resep; terbitkan SKS; moderasi ulasan.
-- **Dokter:** lihat antrean hari ini, periksa pasien, isi diagnosis & tindakan, buat draf resep, setujui SKS, revisi resep.
+- **Dokter:** lihat antrean hari ini, periksa pasien, isi diagnosis & tindakan, buat draf resep, setujui SKS, revisi resep. SKS yang terlupa bisa diajukan belakangan dari halaman **Riwayat** selama belum diterbitkan.
+
+- **Semua peran:** halaman **Profil** (klik nama di navbar) untuk mengubah nama, NIM/prodi (mahasiswa), dan ganti password.
+- Mahasiswa bisa mengubah atau menghapus ulasannya; ulasan yang disembunyikan resepsionis tetap tersembunyi walau diedit. Dokter bisa menambah obat dan membatalkan SKS yang belum terbit dari halaman Riwayat. Resepsionis bisa mengubah jam/kuota sesi (jam terkunci kalau sudah ada pasien, kuota tidak boleh di bawah jumlah pendaftar).
 
 Hak akses dibatasi dengan middleware peran (`role:`) dan Policy di `app/Policies` (mahasiswa hanya bisa membuka data miliknya, dokter hanya pasiennya).
+
+### Alur SKS
+1. Dokter mengisi **jumlah hari** SKS saat pemeriksaan (tanggal mulai otomatis hari ini), atau mengajukannya nanti dari halaman Riwayat.
+2. Resepsionis menekan **Terbitkan** di menu **Resep & SKS**. Nomor surat dibuat otomatis (`SKS/TAHUN/BULAN/urut`).
+3. Setelah terbit, mahasiswa bisa menekan **Unduh SKS** di Riwayat. Sebelumnya, tertulis "SKS menunggu diterbitkan".
+
+> Kalau saat mengunduh muncul popup **Internet Download Manager** yang meminta lisensi, itu dari ekstensi IDM di browser, bukan dari aplikasi. Matikan ekstensi "IDM Integration Module" di `chrome://extensions`.
+
+### Waktu & status antrean
+- Zona waktu aplikasi **WIB (`Asia/Jakarta`)**, bisa diubah lewat `APP_TIMEZONE` di `.env`. Tanggal ditampilkan dalam bahasa Indonesia.
+- Sesi yang jamnya sudah lewat tidak tampil dan tidak bisa dipesan.
+- Antrean yang masih *Menunggu* atau *Dipanggil* lebih dari 1 jam setelah sesi selesai otomatis menjadi **Tidak Hadir**, supaya tidak tertahan sebagai tiket aktif. Ini dicek setiap kali dashboard dibuka, atau manual dengan:
+  ```bash
+  docker compose exec app php artisan antrean:tutup-sesi
+  ```
+
+### Uji coba di hari libur / malam hari
+Jadwal demo dokter hanya Senin–Sabtu, jadi di hari Minggu atau setelah jam praktik Panel Antrean memang kosong. Untuk testing, buka sesi mulai sekarang untuk semua dokter:
+```bash
+docker compose exec app php artisan jadwal:sesi-uji          # 4 jam
+docker compose exec app php artisan jadwal:sesi-uji --jam=8
+```
+Atau dari aplikasi: resepsionis → **Jadwal Dokter** → form sesi tambahan (tanggal hari ini).
 
 ### Sesi praktik otomatis
 Sesi harian dibuat dari pola jadwal mingguan. Bisa lewat tombol **Buat Sesi 7 Hari** di halaman Jadwal Dokter, atau:
 ```bash
 docker compose exec app php artisan jadwal:buat-sesi
 ```
-Sesi yang sudah ada, hari libur poli, dan jam yang sudah lewat dilewati. Perintah ini juga terdaftar di scheduler Laravel (setiap hari 00:05) dan dijalankan otomatis tiap container start.
+Sesi yang sudah ada, hari libur poli, dan jam yang sudah lewat dilewati. Perintah ini dijalankan otomatis tiap container start, dan juga terdaftar di scheduler Laravel (setiap hari 00:05, bersama `antrean:tutup-sesi` tiap 15 menit). Scheduler hanya jalan kalau `php artisan schedule:work` dinyalakan.
 
 ### Login Google (opsional)
 Buat **OAuth client ID** (tipe *Web application*) di Google Cloud Console → APIs & Services → Credentials, dengan *Authorized redirect URI* `http://localhost:8000/auth/google/callback`. Lalu isi di `.env`:
@@ -113,9 +139,9 @@ docker compose exec app php artisan migrate
 docker compose exec app php artisan db:seed
 docker compose exec app php artisan test
 ```
-> Test memakai SQLite in-memory, jadi **tidak menghapus** data MySQL kamu. Skenario uji ada di `tests/Feature` (logika antrean, otorisasi, registrasi, CRUD, dll.).
+> Test memakai SQLite in-memory, jadi **tidak menghapus** data MySQL kamu. Skenario uji ada di `tests/Feature` (logika antrean, otorisasi, registrasi, CRUD, alur SKS, zona waktu, dll.).
 
-Reset database ke data demo (**menghapus semua data lokal**):
+Reset database ke data demo (**menghapus semua data lokal**). Disarankan sekali setelah update zona waktu ke WIB, karena data lama tersimpan dengan jam UTC (tampil 7 jam lebih awal):
 ```bash
 docker compose exec app php artisan migrate:fresh --seed
 ```

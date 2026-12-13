@@ -32,6 +32,19 @@ class Queue extends Model {
         return $this->hasOne(DoctorReview::class);
     }
 
+    /** Toleransi setelah jam sesi selesai sebelum antrean yang belum diperiksa dianggap tidak hadir. */
+    public const TOLERANSI_MENIT = 60;
+
+    /**
+     * Antrean MENUNGGU/DIPANGGIL yang sesinya sudah lewat (plus toleransi) ditandai TIDAK_HADIR,
+     * supaya tidak tampil sebagai tiket aktif selamanya dan tidak memblokir pemesanan berikutnya.
+     */
+    public static function tutupSesiBerakhir(): int {
+        return self::whereIn('status', ['MENUNGGU', 'DIPANGGIL'])
+            ->whereHas('schedule', fn($q) => $q->where('selesai_pada', '<', now()->subMinutes(self::TOLERANSI_MENIT)))
+            ->update(['status' => 'TIDAK_HADIR', 'waktu_selesai' => now()]);
+    }
+
     public function hitungEstimasi(): int {
         $diDepan = self::where('schedule_id', $this->schedule_id)
             ->where('nomor_urut', '<', $this->nomor_urut)

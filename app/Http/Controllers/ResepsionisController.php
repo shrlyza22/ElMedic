@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Hash;
 
 class ResepsionisController extends Controller {
     public function dashboard(Request $request) {
+        Queue::tutupSesiBerakhir();
         $schedules = Schedule::with('doctor.doctorProfile')->whereDate('mulai_pada', today())->get();
         $selectedScheduleId = $request->query('schedule_id', $schedules->first()?->id);
         $queues = Queue::with('mahasiswa')
@@ -275,6 +276,40 @@ class ResepsionisController extends Controller {
                 ? $jumlah . ' sesi praktik dibuat untuk 7 hari ke depan.'
                 : 'Tidak ada sesi baru. Semua sesi 7 hari ke depan sudah ada (atau jatuh di hari libur).'
         );
+    }
+
+    public function updateSesi(Request $request, Schedule $schedule) {
+        $request->validate([
+            'jam_mulai' => 'required|date_format:H:i',
+            'jam_selesai' => 'required|date_format:H:i',
+            'kuota' => 'required|integer|min:1',
+        ]);
+
+        $terisi = $schedule->queues()->whereNotIn('status', ['DIBATALKAN'])->count();
+        if ($request->kuota < $terisi) {
+            return back()->with('error', "Kuota tidak boleh kurang dari jumlah pasien terdaftar ({$terisi}).");
+        }
+
+        [$mulai, $selesai] = $this->buildSessionBounds(
+            $schedule->mulai_pada->toDateString(),
+            $request->jam_mulai,
+            $request->jam_selesai,
+            $request->boolean('lintas_hari')
+        );
+
+        $mulai = Carbon::parse($mulai);
+        $selesai = Carbon::parse($selesai);
+        $jamBerubah = !$mulai->equalTo($schedule->mulai_pada) || !$selesai->equalTo($schedule->selesai_pada);
+        if ($jamBerubah && $terisi > 0) {
+            return back()->with('error', 'Jam sesi tidak dapat diubah karena sudah ada pasien terdaftar. Ubah kuota saja atau tutup sesi.');
+        }
+        if ($jamBerubah && Schedule::where('doctor_id', $schedule->doctor_id)->where('id', '!=', $schedule->id)
+                ->where('mulai_pada', '<', $selesai)->where('selesai_pada', '>', $mulai)->exists()) {
+            return back()->with('error', 'Jam sesi bentrok dengan sesi lain dokter ini.');
+        }
+
+        $schedule->update(['mulai_pada' => $mulai, 'selesai_pada' => $selesai, 'kuota' => $request->kuota]);
+        return back()->with('success', 'Sesi praktik diperbarui.');
     }
 
     public function toggleSesi(Schedule $schedule) {

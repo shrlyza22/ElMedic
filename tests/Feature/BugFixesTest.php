@@ -33,6 +33,28 @@ class BugFixesTest extends TestCase
         $this->assertTrue($sesi->sudahBerakhir());
     }
 
+    // ---------- Antrean yang tertinggal setelah sesi selesai ----------
+
+    public function test_antrean_sesi_lewat_ditandai_tidak_hadir_dan_tidak_memblokir(): void
+    {
+        $mahasiswa = $this->makeMahasiswa();
+        $dokter = $this->makeDokter();
+        $lama = $this->makeSchedule($dokter, ['mulai_pada' => now()->subHours(5), 'selesai_pada' => now()->subHours(2)]);
+        $baruSaja = $this->makeSchedule($dokter, ['mulai_pada' => now()->subHours(3), 'selesai_pada' => now()->subMinutes(10)]);
+        $tertinggal = $this->makeQueue($mahasiswa, $lama, ['status' => 'MENUNGGU']);
+        $dalamToleransi = $this->makeQueue($this->makeMahasiswa(), $baruSaja, ['status' => 'DIPANGGIL']);
+
+        $this->actingAs($mahasiswa)->get(route('mahasiswa.dashboard'))->assertOk()->assertDontSee('Batalkan Antrean');
+
+        $this->assertSame('TIDAK_HADIR', $tertinggal->fresh()->status);
+        $this->assertSame('DIPANGGIL', $dalamToleransi->fresh()->status);
+
+        $sesiBuka = $this->makeSchedule($dokter);
+        $this->actingAs($mahasiswa)->post(route('mahasiswa.antrean.pesan'), [
+            'schedule_id' => $sesiBuka->id, 'keluhan_awal' => 'Pusing',
+        ])->assertSessionHas('success');
+    }
+
     // ---------- Sesi yang sudah berakhir ----------
 
     public function test_mahasiswa_tidak_bisa_memesan_sesi_yang_sudah_berakhir(): void

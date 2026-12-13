@@ -17,6 +17,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 class MahasiswaController extends Controller {
     public function dashboard() {
         $user = Auth::user();
+        Queue::tutupSesiBerakhir();
         $activeQueue = Queue::with(['schedule.doctor.doctorProfile'])
             ->where('user_id', $user->id)
             ->whereIn('status', ['MENUNGGU', 'DIPANGGIL', 'DIPERIKSA'])
@@ -86,6 +87,7 @@ class MahasiswaController extends Controller {
         ]);
 
         // Cek antrean aktif hari ini
+        Queue::tutupSesiBerakhir();
         $hasActive = Queue::where('user_id', $user->id)
             ->whereDate('waktu_daftar', today())
             ->whereIn('status', ['MENUNGGU', 'DIPANGGIL', 'DIPERIKSA'])
@@ -143,12 +145,22 @@ class MahasiswaController extends Controller {
             'komentar' => 'nullable|string|max:500'
         ]);
 
-        DoctorReview::updateOrCreate(
-            ['queue_id' => $queue->id],
-            ['rating' => $request->rating, 'komentar' => $request->komentar, 'status_tampil' => true]
-        );
+        $review = DoctorReview::firstOrNew(['queue_id' => $queue->id]);
+        $baru = !$review->exists;
+        $review->fill(['rating' => $request->rating, 'komentar' => $request->komentar]);
+        // Ulasan yang disembunyikan resepsionis tetap tersembunyi walau diedit
+        if ($baru) {
+            $review->status_tampil = true;
+        }
+        $review->save();
 
-        return back()->with('success', 'Terima kasih atas ulasan Anda!');
+        return back()->with('success', $baru ? 'Terima kasih atas ulasan Anda!' : 'Ulasan berhasil diperbarui.');
+    }
+
+    public function hapusUlasan(Queue $queue) {
+        Gate::authorize('review', $queue);
+        $queue->review()->delete();
+        return back()->with('success', 'Ulasan dihapus.');
     }
 
     public function unduhSKS(SickNote $sickNote) {

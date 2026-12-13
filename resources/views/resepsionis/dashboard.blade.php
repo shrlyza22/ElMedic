@@ -16,7 +16,8 @@
 </div>
 
 @if($schedules->isEmpty())
-    <div class="card"><div class="empty"><i class="bi bi-calendar-x"></i>Belum ada sesi praktik hari ini.<br><a href="{{ route('resepsionis.jadwal') }}" class="fw-semibold">Buat jadwal sesi</a></div></div>
+    <div class="card"><div class="empty"><i class="bi bi-calendar-x"></i>Tidak ada dokter yang praktik hari ini sesuai jadwal mingguan.<br>
+        <a href="{{ route('resepsionis.jadwal') }}" class="fw-semibold">Buka sesi tambahan</a> jika klinik tetap melayani hari ini.</div></div>
 @else
     {{-- Pilih sesi --}}
     <div class="d-flex gap-2 mb-4 overflow-auto pb-1">
