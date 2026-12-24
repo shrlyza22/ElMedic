@@ -12,8 +12,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-    'role' => \App\Http\Middleware\RoleMiddleware::class,
+            'role' => \App\Http\Middleware\RoleMiddleware::class,
         ]);
+        // Dipasang paling depan supaya pesan error 419/403 ikut bahasa pilihan
+        $middleware->encryptCookies(except: ['bahasa']);
+        $middleware->web(prepend: [\App\Http\Middleware\SetLocale::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Token CSRF basi (halaman dibuka terlalu lama / sesi sudah berganti):
@@ -27,6 +30,6 @@ return Application::configure(basePath: dirname(__DIR__))
 
             return $target
                 ->withInput($request->except('password', '_token'))
-                ->withErrors(['session' => 'Sesi halaman sudah kedaluwarsa. Silakan coba lagi.']);
+                ->withErrors(['session' => __('Sesi halaman sudah kedaluwarsa. Silakan coba lagi.')]);
         });
     })->create();

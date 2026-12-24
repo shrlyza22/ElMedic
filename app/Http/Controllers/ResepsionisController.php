@@ -14,6 +14,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class ResepsionisController extends Controller {
     public function dashboard(Request $request) {
@@ -35,7 +36,7 @@ class ResepsionisController extends Controller {
             ->first();
 
         if (!$next) {
-            return back()->with('error', 'Tidak ada antrean berstatus MENUNGGU.');
+            return back()->with('error', __('Tidak ada pasien yang sedang menunggu.'));
         }
 
         $next->update([
@@ -43,15 +44,15 @@ class ResepsionisController extends Controller {
             'waktu_dipanggil' => now()
         ]);
 
-        return back()->with('success', 'Memanggil nomor antrean #' . $next->nomor_urut);
+        return back()->with('success', __('Memanggil nomor antrean #:nomor', ['nomor' => $next->nomor_urut]));
     }
 
     public function tandaiTidakHadir(Queue $queue) {
         if ($queue->status !== 'DIPANGGIL') {
-            return back()->with('error', 'Hanya antrean yang sedang dipanggil yang bisa ditandai tidak hadir.');
+            return back()->with('error', __('Hanya antrean yang sedang dipanggil yang bisa ditandai tidak hadir.'));
         }
         $queue->update(['status' => 'TIDAK_HADIR', 'waktu_selesai' => now()]);
-        return back()->with('success', 'Pasien ditandai tidak hadir.');
+        return back()->with('success', __('Pasien ditandai tidak hadir.'));
     }
 
     public function daftarWalkIn(Request $request) {
@@ -59,6 +60,8 @@ class ResepsionisController extends Controller {
             'nim' => 'required|exists:users,nim',
             'schedule_id' => 'required|exists:schedules,id',
             'keluhan_awal' => 'required|string|max:300'
+        ], [
+            'nim.exists' => __('NIM ini belum terdaftar di elMedic.'),
         ]);
 
         $mahasiswa = User::where('nim', $request->nim)->firstOrFail();
@@ -68,15 +71,15 @@ class ResepsionisController extends Controller {
             $poli = $schedule->doctor->doctorProfile->jenis_poli ?? 'UMUM';
 
             if ($schedule->sudahBerakhir()) {
-                return back()->with('error', 'Sesi ini sudah berakhir. Pilih sesi lain.');
+                return back()->withInput()->with('error', __('Sesi ini sudah berakhir. Pilih sesi lain.'));
             }
 
             if (Holiday::cekHariLibur($schedule->mulai_pada, $poli)) {
-                return back()->with('error', 'Jadwal jatuh pada hari libur poli.');
+                return back()->withInput()->with('error', __('Jadwal jatuh pada hari libur poli.'));
             }
 
             if (!$schedule->cekKetersediaan()) {
-                return back()->with('error', 'Kuota sesi penuh atau ditutup.');
+                return back()->withInput()->with('error', __('Kuota sesi penuh atau ditutup.'));
             }
 
             Queue::create([
@@ -89,7 +92,7 @@ class ResepsionisController extends Controller {
                 'waktu_daftar' => now()
             ]);
 
-            return back()->with('success', 'Pasien walk-in berhasil didaftarkan.');
+            return back()->with('success', __('Pasien walk-in berhasil didaftarkan.'));
         });
     }
 
@@ -101,7 +104,7 @@ class ResepsionisController extends Controller {
         $schedules = Schedule::with('doctor.doctorProfile')
             ->withCount(['queues' => fn($q) => $q->whereNotIn('status', ['DIBATALKAN'])])
             ->whereDate('mulai_pada', '>=', today()->subDays(1))
-            ->orderBy('mulai_pada', 'desc')
+            ->orderBy('mulai_pada')
             ->get();
         $holidays = Holiday::orderBy('tanggal', 'desc')->get();
 
@@ -113,14 +116,17 @@ class ResepsionisController extends Controller {
             'nama' => 'required|string|max:120',
             'email' => 'required|email|unique:users,email',
             'jenis_poli' => 'required|in:UMUM,GIGI',
-            'password' => 'nullable|string|min:6',
+            'password' => 'nullable|string|min:8',
         ]);
 
-        DB::transaction(function () use ($request) {
+        // Tanpa password isian, dibuatkan password acak yang ditampilkan sekali ke resepsionis
+        $password = $request->filled('password') ? $request->password : Str::password(10, symbols: false);
+
+        DB::transaction(function () use ($request, $password) {
             $dokter = User::create([
                 'nama' => $request->nama,
                 'email' => $request->email,
-                'password' => Hash::make($request->filled('password') ? $request->password : 'password123'),
+                'password' => Hash::make($password),
                 'role' => 'dokter',
             ]);
 
@@ -130,7 +136,9 @@ class ResepsionisController extends Controller {
             ]);
         });
 
-        return back()->with('success', 'Dokter baru berhasil ditambahkan (password default: password123 jika dikosongkan).');
+        return back()->with('success', $request->filled('password')
+            ? __('Dokter baru berhasil ditambahkan.')
+            : __('Dokter baru berhasil ditambahkan. Password sementara: :password (catat sekarang, tidak akan ditampilkan lagi).', ['password' => $password]));
     }
 
     public function updateDokter(Request $request, User $doctor) {
@@ -154,13 +162,13 @@ class ResepsionisController extends Controller {
             );
         });
 
-        return back()->with('success', 'Data dokter berhasil diperbarui.');
+        return back()->with('success', __('Data dokter berhasil diperbarui.'));
     }
 
     public function destroyDokter(User $doctor) {
         abort_if($doctor->role !== 'dokter', 404);
         $doctor->delete();
-        return back()->with('success', 'Dokter berhasil dihapus.');
+        return back()->with('success', __('Dokter berhasil dihapus.'));
     }
 
     public function storeJadwalMingguan(Request $request) {
@@ -174,7 +182,7 @@ class ResepsionisController extends Controller {
         ]);
 
         $dokter = User::where('role', 'dokter')->findOrFail($request->doctor_id);
-        $lintasHari = $request->boolean('lintas_hari');
+        $lintasHari = $this->lintasHari($request);
 
         $weekly = WeeklySchedule::create([
             'doctor_id' => $dokter->id,
@@ -194,7 +202,7 @@ class ResepsionisController extends Controller {
             );
 
             if ($this->sesiSudahAda($dokter->id, $mulai)) {
-                return back()->with('success', 'Jadwal mingguan dibuat. Sesi pada tanggal itu sudah ada, jadi tidak dibuat ulang.');
+                return back()->with('success', __('Jadwal mingguan dibuat. Sesi pada tanggal itu sudah ada, jadi tidak dibuat ulang.'));
             }
 
             Schedule::create([
@@ -207,7 +215,7 @@ class ResepsionisController extends Controller {
             ]);
         }
 
-        return back()->with('success', 'Jadwal mingguan berhasil dibuat.');
+        return back()->with('success', __('Jadwal mingguan berhasil dibuat.'));
     }
 
     public function updateJadwalMingguan(Request $request, WeeklySchedule $weeklySchedule) {
@@ -222,16 +230,16 @@ class ResepsionisController extends Controller {
             'hari' => $request->hari,
             'jam_mulai' => $request->jam_mulai,
             'jam_selesai' => $request->jam_selesai,
-            'lintas_hari' => $request->boolean('lintas_hari'),
+            'lintas_hari' => $this->lintasHari($request),
             'kuota' => $request->kuota,
         ]);
 
-        return back()->with('success', 'Pola jadwal mingguan berhasil diperbarui.');
+        return back()->with('success', __('Pola jadwal mingguan berhasil diperbarui.'));
     }
 
     public function destroyJadwalMingguan(WeeklySchedule $weeklySchedule) {
         $weeklySchedule->delete();
-        return back()->with('success', 'Pola jadwal mingguan berhasil dihapus.');
+        return back()->with('success', __('Pola jadwal mingguan berhasil dihapus.'));
     }
 
     public function storeSesi(Request $request) {
@@ -252,7 +260,7 @@ class ResepsionisController extends Controller {
         );
 
         if ($this->sesiSudahAda($dokter->id, $mulai)) {
-            return back()->with('error', 'Sesi dokter ini pada tanggal dan jam tersebut sudah ada.');
+            return back()->with('error', __('Sesi dokter ini pada tanggal dan jam tersebut sudah ada.'));
         }
 
         Schedule::create([
@@ -264,7 +272,7 @@ class ResepsionisController extends Controller {
             'status' => 'DIBUKA',
         ]);
 
-        return back()->with('success', 'Sesi praktik baru berhasil dibuka.');
+        return back()->with('success', __('Sesi praktik baru berhasil dibuka.'));
     }
 
     public function buatSesiOtomatis() {
@@ -273,8 +281,8 @@ class ResepsionisController extends Controller {
         return back()->with(
             $jumlah > 0 ? 'success' : 'error',
             $jumlah > 0
-                ? $jumlah . ' sesi praktik dibuat untuk 7 hari ke depan.'
-                : 'Tidak ada sesi baru. Semua sesi 7 hari ke depan sudah ada (atau jatuh di hari libur).'
+                ? __(':jumlah sesi praktik dibuat untuk 7 hari ke depan.', ['jumlah' => $jumlah])
+                : __('Tidak ada sesi baru. Semua sesi 7 hari ke depan sudah ada (atau jatuh di hari libur).')
         );
     }
 
@@ -287,7 +295,7 @@ class ResepsionisController extends Controller {
 
         $terisi = $schedule->queues()->whereNotIn('status', ['DIBATALKAN'])->count();
         if ($request->kuota < $terisi) {
-            return back()->with('error', "Kuota tidak boleh kurang dari jumlah pasien terdaftar ({$terisi}).");
+            return back()->withInput()->with('error', __('Kuota tidak boleh kurang dari jumlah pasien terdaftar (:jumlah).', ['jumlah' => $terisi]));
         }
 
         [$mulai, $selesai] = $this->buildSessionBounds(
@@ -301,29 +309,29 @@ class ResepsionisController extends Controller {
         $selesai = Carbon::parse($selesai);
         $jamBerubah = !$mulai->equalTo($schedule->mulai_pada) || !$selesai->equalTo($schedule->selesai_pada);
         if ($jamBerubah && $terisi > 0) {
-            return back()->with('error', 'Jam sesi tidak dapat diubah karena sudah ada pasien terdaftar. Ubah kuota saja atau tutup sesi.');
+            return back()->withInput()->with('error', __('Jam sesi tidak dapat diubah karena sudah ada pasien terdaftar. Ubah kuota saja atau tutup sesi.'));
         }
         if ($jamBerubah && Schedule::where('doctor_id', $schedule->doctor_id)->where('id', '!=', $schedule->id)
                 ->where('mulai_pada', '<', $selesai)->where('selesai_pada', '>', $mulai)->exists()) {
-            return back()->with('error', 'Jam sesi bentrok dengan sesi lain dokter ini.');
+            return back()->withInput()->with('error', __('Jam sesi bentrok dengan sesi lain dokter ini.'));
         }
 
         $schedule->update(['mulai_pada' => $mulai, 'selesai_pada' => $selesai, 'kuota' => $request->kuota]);
-        return back()->with('success', 'Sesi praktik diperbarui.');
+        return back()->with('success', __('Sesi praktik diperbarui.'));
     }
 
     public function toggleSesi(Schedule $schedule) {
         $newStatus = $schedule->status === 'DIBUKA' ? 'DITUTUP' : 'DIBUKA';
         $schedule->update(['status' => $newStatus]);
-        return back()->with('success', 'Status sesi diubah menjadi ' . $newStatus . '.');
+        return back()->with('success', $newStatus === 'DIBUKA' ? __('Sesi dibuka.') : __('Sesi ditutup.'));
     }
 
     public function destroySesi(Schedule $schedule) {
         if ($schedule->queues()->exists()) {
-            return back()->with('error', 'Sesi tidak dapat dihapus karena sudah memiliki antrean. Gunakan tombol Tutup Sesi.');
+            return back()->with('error', __('Sesi tidak dapat dihapus karena sudah memiliki antrean. Gunakan tombol Tutup Sesi.'));
         }
         $schedule->delete();
-        return back()->with('success', 'Sesi praktik berhasil dihapus.');
+        return back()->with('success', __('Sesi praktik berhasil dihapus.'));
     }
 
     public function storeHoliday(Request $request) {
@@ -333,7 +341,7 @@ class ResepsionisController extends Controller {
             'keterangan' => 'required|string|max:200'
         ]);
         Holiday::create($request->only('tanggal', 'jenis_poli', 'keterangan'));
-        return back()->with('success', 'Hari libur berhasil ditambahkan.');
+        return back()->with('success', __('Hari libur berhasil ditambahkan.'));
     }
 
     public function updateHoliday(Request $request, Holiday $holiday) {
@@ -343,12 +351,12 @@ class ResepsionisController extends Controller {
             'keterangan' => 'required|string|max:200'
         ]);
         $holiday->update($request->only('tanggal', 'jenis_poli', 'keterangan'));
-        return back()->with('success', 'Hari libur berhasil diperbarui.');
+        return back()->with('success', __('Hari libur berhasil diperbarui.'));
     }
 
     public function destroyHoliday(Holiday $holiday) {
         $holiday->delete();
-        return back()->with('success', 'Hari libur berhasil dihapus.');
+        return back()->with('success', __('Hari libur berhasil dihapus.'));
     }
 
     public function resepDanSKS() {
@@ -367,8 +375,8 @@ class ResepsionisController extends Controller {
     public function konfirmasiResep(Prescription $prescription) {
         if ($prescription->status !== 'DRAF') {
             return back()->with('error', $prescription->status === 'REVISI'
-                ? 'Resep sedang direvisi dokter. Tunggu dokter mengirim ulang.'
-                : 'Resep ini sudah dikonfirmasi.');
+                ? __('Resep sedang direvisi dokter. Tunggu dokter mengirim ulang.')
+                : __('Resep ini sudah dikonfirmasi.'));
         }
 
         $prescription->update([
@@ -376,7 +384,7 @@ class ResepsionisController extends Controller {
             'catatan_revisi' => null,
             'status_tampil' => true,
         ]);
-        return back()->with('success', 'Resep dikonfirmasi.');
+        return back()->with('success', __('Resep dikonfirmasi.'));
     }
 
     public function mintaRevisiResep(Request $request, Prescription $prescription) {
@@ -390,12 +398,12 @@ class ResepsionisController extends Controller {
             'status_tampil' => false,
         ]);
 
-        return back()->with('success', 'Permintaan revisi resep dikirim ke dokter.');
+        return back()->with('success', __('Permintaan revisi resep dikirim ke dokter.'));
     }
 
     public function terbitkanSKS(SickNote $sickNote) {
         if ($sickNote->status !== 'DISETUJUI') {
-            return back()->with('error', 'SKS belum disetujui dokter.');
+            return back()->with('error', __('SKS belum disetujui dokter.'));
         }
 
         $sickNote->update([
@@ -404,7 +412,7 @@ class ResepsionisController extends Controller {
             'nomor_surat' => SickNote::generateNomorSurat()
         ]);
 
-        return back()->with('success', 'SKS diterbitkan dengan nomor ' . $sickNote->nomor_surat);
+        return back()->with('success', __('SKS diterbitkan dengan nomor :nomor', ['nomor' => $sickNote->nomor_surat]));
     }
 
     public function daftarUlasan() {
@@ -417,7 +425,12 @@ class ResepsionisController extends Controller {
 
     public function toggleUlasan(DoctorReview $review) {
         $review->update(['status_tampil' => !$review->status_tampil]);
-        return back()->with('success', $review->status_tampil ? 'Ulasan ditampilkan ke publik.' : 'Ulasan disembunyikan.');
+        return back()->with('success', $review->status_tampil ? __('Ulasan ditampilkan ke publik.') : __('Ulasan disembunyikan.'));
+    }
+
+    /** Jam selesai yang tidak lebih besar dari jam mulai berarti sesi melewati tengah malam. */
+    private function lintasHari(Request $request): bool {
+        return $request->boolean('lintas_hari') || strtotime($request->jam_selesai) <= strtotime($request->jam_mulai);
     }
 
     private function sesiSudahAda(int $doctorId, string $mulai): bool {

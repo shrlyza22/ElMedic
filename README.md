@@ -172,3 +172,7 @@ VITE_PORT=5174
 PMA_PORT=8081
 ```
 Lalu jalankan ulang `docker compose up -d`.
+
+## Bahasa
+
+Tampilan tersedia dalam bahasa Indonesia (bawaan) dan Inggris lewat tombol **ID/EN**. Teks di kode ditulis dalam bahasa Indonesia dengan `__('...')`, terjemahannya ada di `lang/en.json`, dan pesan validasi di `lang/id/validation.php`. Kalau menambah teks baru, tambahkan juga ke `lang/en.json` (dicek oleh `BahasaTest`). PDF resep dan SKS tetap berbahasa Indonesia.

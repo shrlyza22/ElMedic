@@ -12,6 +12,9 @@ class AuthController extends Controller {
     private const EMAIL_KAMPUS = '/@([a-z0-9-]+\.)*telkomuniversity\.ac\.id$/i';
 
     public function showLogin() {
+        if (Auth::check()) {
+            return $this->redirectByRole(Auth::user());
+        }
         return view('auth.login');
     }
 
@@ -26,7 +29,7 @@ class AuthController extends Controller {
             return $this->redirectByRole(Auth::user());
         }
 
-        return back()->withErrors(['email' => 'Email atau password salah.'])->withInput();
+        return back()->withErrors(['email' => __('Email atau password salah.')])->withInput();
     }
 
     public function showRegister() {
@@ -44,11 +47,11 @@ class AuthController extends Controller {
             'email' => ['required', 'email', 'max:255', 'unique:users,email', 'regex:' . self::EMAIL_KAMPUS],
             'password' => ['required', 'confirmed', Password::min(8)],
         ], [
-            'email.regex' => 'Gunakan email kampus berdomain telkomuniversity.ac.id.',
-            'email.unique' => 'Email ini sudah terdaftar. Silakan masuk.',
-            'nim.unique' => 'NIM ini sudah terdaftar.',
-            'nim.digits_between' => 'NIM harus berupa angka (8–20 digit).',
-            'password.confirmed' => 'Konfirmasi password tidak sama.',
+            'email.regex' => __('Gunakan email kampus berdomain telkomuniversity.ac.id.'),
+            'email.unique' => __('Email ini sudah terdaftar. Silakan masuk.'),
+            'nim.unique' => __('NIM ini sudah terdaftar.'),
+            'nim.digits_between' => __('NIM harus berupa angka (8–20 digit).'),
+            'password.confirmed' => __('Konfirmasi password tidak sama.'),
         ]);
 
         // Registrasi publik selalu sebagai mahasiswa; akun dokter dibuat resepsionis.
@@ -64,12 +67,12 @@ class AuthController extends Controller {
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('mahasiswa.dashboard')->with('success', 'Akun berhasil dibuat. Selamat datang di elMedic!');
+        return redirect()->route('mahasiswa.dashboard')->with('success', __('Akun berhasil dibuat. Selamat datang di elMedic!'));
     }
 
     public function redirectToGoogle() {
         if (!$this->googleConfigured()) {
-            return redirect()->route('login')->withErrors(['email' => 'Login Google belum diaktifkan. Silakan masuk dengan email dan password.']);
+            return redirect()->route('login')->withErrors(['email' => __('Login Google belum diaktifkan. Silakan masuk dengan email dan password.')]);
         }
         return Socialite::driver('google')->redirect();
     }
@@ -83,11 +86,11 @@ class AuthController extends Controller {
             $googleUser = Socialite::driver('google')->user();
         } catch (\Throwable $e) {
             report($e);
-            return redirect()->route('login')->withErrors(['email' => 'Login Google gagal atau dibatalkan. Silakan coba lagi.']);
+            return redirect()->route('login')->withErrors(['email' => __('Login Google gagal atau dibatalkan. Silakan coba lagi.')]);
         }
 
         if (!preg_match(self::EMAIL_KAMPUS, (string) $googleUser->getEmail())) {
-            return redirect()->route('login')->withErrors(['email' => 'Gunakan akun Google kampus (telkomuniversity.ac.id).']);
+            return redirect()->route('login')->withErrors(['email' => __('Gunakan akun Google kampus (telkomuniversity.ac.id).')]);
         }
 
         $user = User::where('google_id', $googleUser->getId())
@@ -118,7 +121,7 @@ class AuthController extends Controller {
             'prodi' => $request->prodi
         ]);
 
-        return back()->with('success', 'Profil berhasil dilengkapi!');
+        return back()->with('success', __('Profil berhasil dilengkapi!'));
     }
 
     public function logout(Request $request) {

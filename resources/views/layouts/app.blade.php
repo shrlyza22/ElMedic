@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,7 +8,7 @@
     @include('partials.styles')
     @yield('head')
 </head>
-<body>
+<body class="em-app">
 @php
     $u = auth()->user();
     $role = $u?->role;
@@ -42,26 +42,27 @@
         <div class="d-none d-lg-flex gap-1">
             @foreach($links as [$route, $icon, $label])
                 <a href="{{ route($route) }}" class="em-link {{ request()->routeIs($route) ? 'active' : '' }}">
-                    <i class="bi {{ $icon }}"></i> {{ $label }}
+                    <i class="bi {{ $icon }}"></i> {{ __($label) }}
                 </a>
             @endforeach
         </div>
 
-        <div class="d-flex align-items-center gap-3">
-            <a href="{{ route('profil') }}" class="d-flex align-items-center gap-2 text-reset text-decoration-none" title="Profil">
-                @if($u->foto)
-                 <img src="{{ asset($u->foto) }}" alt="Foto" class="em-avatar object-fit-cover" style="padding:0;">
+        <div class="d-flex align-items-center gap-2 gap-sm-3">
+            @include('partials.bahasa')
+            <a href="{{ route('profil') }}" class="d-flex align-items-center gap-2 text-reset text-decoration-none" title="{{ __('Profil') }}">
+                @if($u->foto_tampil)
+                 <img src="{{ asset($u->foto_tampil) }}" alt="{{ __('Foto') }}" class="em-avatar object-fit-cover" style="padding:0;">
                 @else
-                 <span class="em-avatar">{{ strtoupper(mb_substr($u->nama, 0, 1)) }}</span>
+                 <span class="em-avatar">{{ strtoupper(mb_substr(preg_replace('/^drg?\.?\s*/i', '', $u->nama), 0, 1)) }}</span>
                 @endif
                 <div class="d-none d-sm-block lh-sm">
                     <div class="fw-semibold small">{{ \Illuminate\Support\Str::limit($u->nama, 24) }}</div>
-                    <span class="role-chip">{{ strtoupper($u->role) }}</span>
+                    <span class="role-chip">{{ __(strtoupper($u->role)) }}</span>
                 </div>
             </a>
             <form action="{{ route('logout') }}" method="POST" class="m-0">
                 @csrf
-                <button class="btn btn-ghost btn-sm" title="Keluar"><i class="bi bi-box-arrow-right"></i><span class="d-none d-sm-inline"> Keluar</span></button>
+                <button class="btn btn-ghost btn-sm" title="{{ __('Keluar') }}"><i class="bi bi-box-arrow-right"></i><span class="d-none d-sm-inline"> {{ __('Keluar') }}</span></button>
             </form>
         </div>
 
@@ -69,7 +70,7 @@
         <div class="d-flex d-lg-none gap-1 w-100 overflow-auto pb-1">
             @foreach($links as [$route, $icon, $label])
                 <a href="{{ route($route) }}" class="em-link text-nowrap {{ request()->routeIs($route) ? 'active' : '' }}">
-                    <i class="bi {{ $icon }}"></i> {{ $label }}
+                    <i class="bi {{ $icon }}"></i> {{ __($label) }}
                 </a>
             @endforeach
         </div>
@@ -81,20 +82,20 @@
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
             <i class="bi bi-check-circle-fill"></i><div class="flex-grow-1">{{ session('success') }}</div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('Tutup') }}"></button>
         </div>
     @endif
     @if(session('error'))
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
             <i class="bi bi-exclamation-triangle-fill"></i><div class="flex-grow-1">{{ session('error') }}</div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('Tutup') }}"></button>
         </div>
     @endif
     @if($errors->any())
-        <div class="alert alert-danger" role="alert">
+        <div class="alert alert-danger" role="alert" data-error-summary>
             <i class="bi bi-exclamation-triangle-fill"></i>
             <div>
-                @foreach($errors->all() as $err)<div>{{ $err }}</div>@endforeach
+                @foreach($errors->getMessages() as $key => $pesan)<div data-error-key="{{ $key }}">{{ $pesan[0] }}</div>@endforeach
             </div>
         </div>
     @endif
@@ -108,6 +109,7 @@
     </div>
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+@include('partials.form')
 @yield('scripts')
 </body>
 </html>

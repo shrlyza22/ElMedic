@@ -14,6 +14,6 @@ class SickNotePolicy {
             && $sickNote->medicalRecord->queue->user_id === $user->id
             && $sickNote->status === 'DITERBITKAN'
             ? Response::allow()
-            : Response::deny('SKS belum diterbitkan atau bukan milik Anda.');
+            : Response::deny(__('SKS belum diterbitkan atau bukan milik Anda.'));
     }
 }

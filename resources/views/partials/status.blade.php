@@ -18,4 +18,4 @@
     ];
     [$tone, $label] = $map[$status] ?? ['neutral', $status];
 @endphp
-<span class="pill pill-{{ $tone }}">{{ $label }}</span>
+<span class="pill pill-{{ $tone }}">{{ __($label) }}</span>

@@ -22,12 +22,12 @@ class ProfilController extends Controller {
         }
 
         $data = $request->validate($rules, [
-            'nim.unique' => 'NIM ini sudah dipakai akun lain.',
-            'nim.digits_between' => 'NIM harus berupa angka 8–20 digit.',
+            'nim.unique' => __('NIM ini sudah dipakai akun lain.'),
+            'nim.digits_between' => __('NIM harus berupa angka (8–20 digit).'),
         ]);
 
         $user->update($data);
-        return back()->with('success', 'Profil berhasil diperbarui.');
+        return back()->with('success', __('Profil berhasil diperbarui.'));
     }
 
     public function updatePassword(Request $request) {
@@ -38,13 +38,13 @@ class ProfilController extends Controller {
             'password_lama' => $user->password ? 'required|current_password' : 'nullable',
             'password' => ['required', 'confirmed', Password::min(8)],
         ], [
-            'password_lama.current_password' => 'Password lama salah.',
-            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            'password_lama.current_password' => __('Password lama salah.'),
+            'password.confirmed' => __('Konfirmasi password tidak sama.'),
         ]);
 
         $user->update(['password' => Hash::make($request->password)]);
         $request->session()->regenerate();
 
-        return back()->with('success', 'Password berhasil diganti.');
+        return back()->with('success', __('Password berhasil diganti.'));
     }
 }

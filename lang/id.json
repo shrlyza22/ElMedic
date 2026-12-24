@@ -1,0 +1,14 @@
+{
+    "UMUM": "Umum",
+    "GIGI": "Gigi",
+    "Poli UMUM": "Poli Umum",
+    "Poli GIGI": "Poli Gigi",
+    "MAHASISWA": "MAHASISWA",
+    "Not Found": "Halaman tidak ditemukan",
+    "Forbidden": "Akses ditolak",
+    "Unauthorized": "Silakan masuk terlebih dahulu",
+    "Page Expired": "Halaman kedaluwarsa",
+    "Too Many Requests": "Terlalu banyak permintaan, coba lagi sebentar",
+    "Server Error": "Terjadi kesalahan pada server",
+    "Service Unavailable": "Layanan sedang tidak tersedia"
+}

@@ -5,7 +5,7 @@
         </div>
         <div class="py-5">
             <h1 class="fw-bold mb-2" style="font-size:2.1rem;line-height:1.2">Klinik Pratama<br>TelkoMedika</h1>
-            <p class="mb-0" style="opacity:.85">Antrean &amp; rekam medis mahasiswa</p>
+            <p class="mb-0" style="opacity:.85">{{ __('Antrean & rekam medis mahasiswa') }}</p>
         </div>
         <small style="opacity:.7">Telkom University</small>
     </section>

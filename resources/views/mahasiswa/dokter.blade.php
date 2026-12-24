@@ -1,15 +1,15 @@
 @extends('layouts.app')
-@section('title', 'Pesan Antrean')
+@section('title', __('Pesan Antrean'))
 @section('content')
 <div class="page-head">
     <div>
-        <h1>Pesan Antrean</h1>
+        <h1>{{ __('Pesan Antrean') }}</h1>
     </div>
     <div class="d-flex gap-2 align-items-center flex-wrap">
         <div class="poli-tabs">
-            <a href="{{ route('mahasiswa.dokter') }}" class="{{ !$poli ? 'active' : '' }}">Semua</a>
-            <a href="{{ route('mahasiswa.dokter', ['poli' => 'UMUM']) }}" class="{{ $poli === 'UMUM' ? 'active' : '' }}">Umum</a>
-            <a href="{{ route('mahasiswa.dokter', ['poli' => 'GIGI']) }}" class="{{ $poli === 'GIGI' ? 'active' : '' }}">Gigi</a>
+            <a href="{{ route('mahasiswa.dokter') }}" class="{{ !$poli ? 'active' : '' }}">{{ __('Semua') }}</a>
+            <a href="{{ route('mahasiswa.dokter', ['poli' => 'UMUM']) }}" class="{{ $poli === 'UMUM' ? 'active' : '' }}">{{ __('UMUM') }}</a>
+            <a href="{{ route('mahasiswa.dokter', ['poli' => 'GIGI']) }}" class="{{ $poli === 'GIGI' ? 'active' : '' }}">{{ __('GIGI') }}</a>
         </div>
     </div>
 </div>
@@ -26,24 +26,24 @@
             <div class="card-header-lite">
                 <div class="d-flex align-items-center gap-3">
                     @if($fotoDokter)
-                        <img src="{{ asset($fotoDokter) }}" alt="Foto Dokter" class="em-avatar lg object-fit-cover" style="padding:0;">
+                        <img src="{{ asset($fotoDokter) }}" alt="{{ __('Foto Dokter') }}" class="em-avatar lg object-fit-cover" style="padding:0;">
                     @else
                         <span class="em-avatar lg">{{ strtoupper(mb_substr(preg_replace('/^dr\.?\s*/i', '', $doc->nama), 0, 1)) }}</span>
                     @endif
                     <div>
                         <h6>{{ $doc->nama }}</h6>
                         <small class="text-muted">
-                            Dokter {{ ($doc->doctorProfile->jenis_poli ?? 'UMUM') === 'GIGI' ? 'Gigi' : 'Umum' }}
+                            {{ __(($doc->doctorProfile->jenis_poli ?? 'UMUM') === 'GIGI' ? 'Dokter Gigi' : 'Dokter Umum') }}
                             @if($avgRating)
                                 <span class="ms-2 text-warning fw-semibold">★ {{ $avgRating }}</span>
-                                <span class="text-muted">({{ $docReviews->count() }} ulasan)</span>
+                                <span class="text-muted">{{ __('(:jumlah ulasan)', ['jumlah' => $docReviews->count()]) }}</span>
                             @else
-                                <span class="ms-2 text-muted">· Belum ada ulasan</span>
+                                <span class="ms-2 text-muted">· {{ __('Belum ada ulasan') }}</span>
                             @endif
                         </small>
                     </div>
                 </div>
-                <span class="tag tag-red">Poli {{ $doc->doctorProfile->jenis_poli ?? 'UMUM' }}</span>
+                <span class="tag tag-red">{{ __('Poli ' . ($doc->doctorProfile->jenis_poli ?? 'UMUM')) }}</span>
             </div>
             <div class="card-body-lite">
                 @forelse($doc->schedules as $sesi)
@@ -60,27 +60,27 @@
                                 <div class="text-muted small"><i class="bi bi-clock"></i> {{ $sesi->mulai_pada->format('H:i') }} – {{ $sesi->selesai_pada->format('H:i') }}</div>
                             </div>
                             @if($sisa > 0)
-                                <span class="pill pill-success">Sisa {{ $sisa }} kuota</span>
+                                <span class="pill pill-success">{{ __('Sisa :jumlah kuota', ['jumlah' => $sisa]) }}</span>
                             @else
-                                <span class="pill pill-danger">Penuh</span>
+                                <span class="pill pill-danger">{{ __('Penuh') }}</span>
                             @endif
                         </div>
                         <div class="input-group">
-                            <input type="text" name="keluhan_awal" maxlength="300" class="form-control" placeholder="Tulis keluhan singkat…" required {{ $sisa < 1 ? 'disabled' : '' }}>
-                            <button class="btn btn-telkom" {{ $sisa < 1 ? 'disabled' : '' }}>Pesan</button>
+                            <input type="text" name="keluhan_awal" maxlength="300" class="form-control" placeholder="{{ __('Tulis keluhan singkat…') }}" required {{ $sisa < 1 ? 'disabled' : '' }}>
+                            <button class="btn btn-telkom" {{ $sisa < 1 ? 'disabled' : '' }}>{{ __('Pesan') }}</button>
                         </div>
                     </form>
                 @empty
-                    <div class="empty py-4"><i class="bi bi-calendar-x"></i><span class="small">Belum ada sesi praktik terbuka.</span></div>
+                    <div class="empty py-4"><i class="bi bi-calendar-x"></i><span class="small">{{ __('Belum ada sesi praktik terbuka.') }}</span></div>
                 @endforelse
 
                 @if($docReviews->isNotEmpty())
                     <div class="mt-3 pt-3 border-top">
-                        <div class="section-label mb-2">Ulasan Mahasiswa Terbaru</div>
+                        <div class="section-label mb-2">{{ __('Ulasan Mahasiswa Terbaru') }}</div>
                         @foreach($docReviews->take(2) as $rev)
                             <div class="small mb-2 p-2 rounded-3" style="background:var(--em-bg)">
                                 <div class="d-flex justify-content-between">
-                                    <span class="fw-semibold">{{ $rev->queue->mahasiswa->nama ?? 'Mahasiswa' }}</span>
+                                    <span class="fw-semibold">{{ $rev->queue->mahasiswa->nama_samaran ?? __('Mahasiswa') }}</span>
                                     <span class="stars-static">{{ str_repeat('★', $rev->rating) }}{{ str_repeat('☆', 5 - $rev->rating) }}</span>
                                 </div>
                                 @if($rev->komentar)
@@ -94,7 +94,7 @@
         </div>
     </div>
     @empty
-    <div class="col-12"><div class="card"><div class="empty"><i class="bi bi-person-x"></i>Tidak ada dokter untuk poli ini.</div></div></div>
+    <div class="col-12"><div class="card"><div class="empty"><i class="bi bi-person-x"></i>{{ __('Tidak ada dokter untuk poli ini.') }}</div></div></div>
     @endforelse
 </div>
 @endsection

@@ -1,27 +1,27 @@
 @extends('layouts.app')
-@section('title', 'Ulasan Dokter')
+@section('title', __('Ulasan Dokter'))
 @section('content')
 <div class="page-head">
     <div>
-        <h1>Ulasan Dokter</h1>
+        <h1>{{ __('Ulasan Dokter') }}</h1>
     </div>
 </div>
 
 <div class="card">
     <div class="card-header-lite">
-        <h6><i class="bi bi-star-half text-danger"></i> Semua Ulasan</h6>
-        <span class="tag">{{ $reviews->count() }} ulasan</span>
+        <h6><i class="bi bi-star-half text-danger"></i> {{ __('Semua Ulasan') }}</h6>
+        <span class="tag">{{ __(':jumlah ulasan', ['jumlah' => $reviews->count()]) }}</span>
     </div>
     <div class="table-responsive">
         <table class="table table-hover">
             <thead>
                 <tr>
-                    <th>Mahasiswa</th>
-                    <th>Dokter</th>
-                    <th>Rating</th>
-                    <th>Komentar</th>
-                    <th>Visibilitas</th>
-                    <th class="text-end">Aksi</th>
+                    <th>{{ __('Mahasiswa') }}</th>
+                    <th>{{ __('Dokter') }}</th>
+                    <th>{{ __('Rating') }}</th>
+                    <th>{{ __('Komentar') }}</th>
+                    <th>{{ __('Visibilitas') }}</th>
+                    <th class="text-end">{{ __('Aksi') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -33,15 +33,15 @@
                     </td>
                     <td>
                         <div class="fw-semibold">{{ $rev->queue->schedule->doctor->nama ?? '-' }}</div>
-                        <small class="text-muted">Poli {{ $rev->queue->schedule->doctor->doctorProfile->jenis_poli ?? '-' }}</small>
+                        <small class="text-muted">{{ __('Poli ' . ($rev->queue->schedule->doctor->doctorProfile->jenis_poli ?? '-')) }}</small>
                     </td>
                     <td class="stars-static text-nowrap">{{ str_repeat('★', $rev->rating) }}{{ str_repeat('☆', 5 - $rev->rating) }}</td>
                     <td class="text-muted" style="max-width:300px">{{ $rev->komentar ?: '-' }}</td>
                     <td>
                         @if($rev->status_tampil)
-                            <span class="pill pill-success">Tampil</span>
+                            <span class="pill pill-success">{{ __('Tampil') }}</span>
                         @else
-                            <span class="pill pill-neutral">Disembunyikan</span>
+                            <span class="pill pill-neutral">{{ __('Disembunyikan') }}</span>
                         @endif
                     </td>
                     <td class="text-end">
@@ -50,13 +50,13 @@
                             @method('PATCH')
                             <button class="btn btn-sm {{ $rev->status_tampil ? 'btn-soft' : 'btn-telkom' }}">
                                 <i class="bi {{ $rev->status_tampil ? 'bi-eye-slash' : 'bi-eye' }}"></i>
-                                {{ $rev->status_tampil ? 'Sembunyikan' : 'Tampilkan' }}
+                                {{ $rev->status_tampil ? __('Sembunyikan') : __('Tampilkan') }}
                             </button>
                         </form>
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="6"><div class="empty py-4"><i class="bi bi-chat-square-text"></i>Belum ada ulasan mahasiswa.</div></td></tr>
+                <tr><td colspan="6"><div class="empty py-4"><i class="bi bi-chat-square-text"></i>{{ __('Belum ada ulasan mahasiswa.') }}</div></td></tr>
             @endforelse
             </tbody>
         </table>

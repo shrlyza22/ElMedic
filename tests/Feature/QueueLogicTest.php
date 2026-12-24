@@ -180,6 +180,6 @@ class QueueLogicTest extends TestCase
 
         $this->pesan($mahasiswa, $this->makeSchedule($dokter))->assertRedirect(route('mahasiswa.dashboard'));
         $this->pesan($mahasiswa, $this->makeSchedule($dokter))
-            ->assertSessionHas('error', 'Anda masih memiliki antrean aktif hari ini.');
+            ->assertSessionHas('error', 'Anda masih memiliki antrean aktif. Selesaikan atau batalkan dulu sebelum memesan lagi.');
     }
 }

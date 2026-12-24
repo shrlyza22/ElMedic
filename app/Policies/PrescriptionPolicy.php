@@ -10,14 +10,14 @@ class PrescriptionPolicy {
     public function update(User $user, Prescription $prescription): Response {
         return $this->isPrescribingDoctor($user, $prescription)
             ? Response::allow()
-            : Response::deny('Anda tidak berwenang mengubah resep ini.');
+            : Response::deny(__('Anda tidak berwenang mengubah resep ini.'));
     }
 
     /** Hanya dokter yang menulis resep yang dapat menghapus drafnya. */
     public function delete(User $user, Prescription $prescription): Response {
         return $this->isPrescribingDoctor($user, $prescription)
             ? Response::allow()
-            : Response::deny('Anda tidak berwenang menghapus resep ini.');
+            : Response::deny(__('Anda tidak berwenang menghapus resep ini.'));
     }
 
     private function isPrescribingDoctor(User $user, Prescription $prescription): bool {

@@ -10,14 +10,14 @@ class QueuePolicy {
     public function cancel(User $user, Queue $queue): Response {
         return $user->role === 'mahasiswa' && $queue->user_id === $user->id
             ? Response::allow()
-            : Response::deny('Antrean ini bukan milik Anda.');
+            : Response::deny(__('Antrean ini bukan milik Anda.'));
     }
 
     /** Ulasan hanya untuk kunjungan milik sendiri yang sudah selesai. */
     public function review(User $user, Queue $queue): Response {
         return $user->role === 'mahasiswa' && $queue->user_id === $user->id && $queue->status === 'SELESAI'
             ? Response::allow()
-            : Response::deny('Ulasan hanya dapat diberikan untuk kunjungan Anda yang sudah selesai.');
+            : Response::deny(__('Ulasan hanya dapat diberikan untuk kunjungan Anda yang sudah selesai.'));
     }
 
     /** Dokter hanya dapat memeriksa antrean pada sesi praktiknya sendiri. */
@@ -26,6 +26,6 @@ class QueuePolicy {
 
         return $user->role === 'dokter' && $queue->schedule->doctor_id === $user->id
             ? Response::allow()
-            : Response::deny('Anda tidak berwenang mengakses antrean dokter lain.');
+            : Response::deny(__('Anda tidak berwenang mengakses antrean dokter lain.'));
     }
 }

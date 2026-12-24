@@ -64,7 +64,7 @@ class MahasiswaController extends Controller {
         Gate::authorize('cancel', $queue);
 
         if ($queue->status !== 'MENUNGGU') {
-            return back()->with('error', 'Hanya antrean berstatus MENUNGGU yang dapat dibatalkan.');
+            return back()->with('error', __('Hanya antrean yang masih menunggu yang dapat dibatalkan.'));
         }
 
         $queue->update([
@@ -72,13 +72,13 @@ class MahasiswaController extends Controller {
             'waktu_selesai' => now(),
         ]);
 
-        return back()->with('success', 'Antrean berhasil dibatalkan.');
+        return back()->with('success', __('Antrean berhasil dibatalkan.'));
     }
 
     public function pesanAntrean(Request $request) {
         $user = Auth::user();
         if (!$user->nim || !$user->prodi) {
-            return back()->with('error', 'Harap lengkapi NIM dan Program Studi terlebih dahulu.');
+            return back()->withInput()->with('error', __('Harap lengkapi NIM dan Program Studi terlebih dahulu.'));
         }
 
         $request->validate([
@@ -86,15 +86,16 @@ class MahasiswaController extends Controller {
             'keluhan_awal' => 'required|string|max:300'
         ]);
 
-        // Cek antrean aktif hari ini
+        // Satu antrean aktif per mahasiswa, kapan pun dipesan. DIPERIKSA pada sesi yang sudah
+        // lewat (dokter lupa menyimpan) tidak dihitung supaya mahasiswa tidak terkunci.
         Queue::tutupSesiBerakhir();
         $hasActive = Queue::where('user_id', $user->id)
-            ->whereDate('waktu_daftar', today())
             ->whereIn('status', ['MENUNGGU', 'DIPANGGIL', 'DIPERIKSA'])
+            ->whereHas('schedule', fn($q) => $q->where('selesai_pada', '>=', now()->subMinutes(Queue::TOLERANSI_MENIT)))
             ->exists();
 
         if ($hasActive) {
-            return back()->with('error', 'Anda masih memiliki antrean aktif hari ini.');
+            return back()->withInput()->with('error', __('Anda masih memiliki antrean aktif. Selesaikan atau batalkan dulu sebelum memesan lagi.'));
         }
 
         return DB::transaction(function () use ($request, $user) {
@@ -102,15 +103,15 @@ class MahasiswaController extends Controller {
             $poli = $schedule->doctor->doctorProfile->jenis_poli ?? 'UMUM';
 
             if ($schedule->sudahBerakhir()) {
-                return back()->with('error', 'Sesi ini sudah berakhir. Pilih sesi lain.');
+                return back()->withInput()->with('error', __('Sesi ini sudah berakhir. Pilih sesi lain.'));
             }
 
             if (Holiday::cekHariLibur($schedule->mulai_pada, $poli)) {
-                return back()->with('error', 'Jadwal jatuh pada hari libur poli.');
+                return back()->withInput()->with('error', __('Jadwal jatuh pada hari libur poli.'));
             }
 
             if (!$schedule->cekKetersediaan()) {
-                return back()->with('error', 'Kuota sesi sudah penuh atau ditutup.');
+                return back()->withInput()->with('error', __('Kuota sesi sudah penuh atau ditutup.'));
             }
 
             Queue::create([
@@ -123,7 +124,7 @@ class MahasiswaController extends Controller {
                 'waktu_daftar' => now(),
             ]);
 
-            return redirect()->route('mahasiswa.dashboard')->with('success', 'Nomor antrean berhasil dipesan!');
+            return redirect()->route('mahasiswa.dashboard')->with('success', __('Nomor antrean berhasil dipesan!'));
         });
     }
 
@@ -154,13 +155,13 @@ class MahasiswaController extends Controller {
         }
         $review->save();
 
-        return back()->with('success', $baru ? 'Terima kasih atas ulasan Anda!' : 'Ulasan berhasil diperbarui.');
+        return back()->with('success', $baru ? __('Terima kasih atas ulasan Anda!') : __('Ulasan berhasil diperbarui.'));
     }
 
     public function hapusUlasan(Queue $queue) {
         Gate::authorize('review', $queue);
         $queue->review()->delete();
-        return back()->with('success', 'Ulasan dihapus.');
+        return back()->with('success', __('Ulasan dihapus.'));
     }
 
     public function unduhSKS(SickNote $sickNote) {

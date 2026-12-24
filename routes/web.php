@@ -7,6 +7,8 @@ use App\Http\Controllers\ResepsionisController;
 use App\Http\Controllers\DokterController;
 
 Route::get('/', fn() => redirect()->route('login'));
+Route::get('/bahasa/{bahasa}', fn(string $bahasa) => back(fallback: route('login'))->withCookie(cookie()->forever('bahasa', $bahasa)))
+    ->whereIn('bahasa', \App\Http\Middleware\SetLocale::BAHASA)->name('bahasa');
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
@@ -83,3 +85,6 @@ Route::middleware('auth')->group(function () {
         Route::delete('/rekam-medis/{medicalRecord}/sks', [DokterController::class, 'batalkanSKS'])->name('sks.batal');
     });
 });
+
+// Alamat yang tidak dikenal tetap lewat middleware web, jadi halaman 404 ikut bahasa pilihan
+Route::fallback(fn() => abort(404));

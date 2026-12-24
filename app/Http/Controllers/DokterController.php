@@ -30,7 +30,7 @@ class DokterController extends Controller {
         Gate::authorize('examine', $queue);
 
         if (!in_array($queue->status, ['DIPANGGIL', 'DIPERIKSA'])) {
-            return back()->with('error', 'Pasien harus dipanggil resepsionis terlebih dahulu.');
+            return back()->with('error', __('Pasien harus dipanggil resepsionis terlebih dahulu.'));
         }
 
         if ($queue->status === 'DIPANGGIL') {
@@ -52,7 +52,7 @@ class DokterController extends Controller {
         Gate::authorize('examine', $queue);
 
         if (!in_array($queue->status, ['DIPANGGIL', 'DIPERIKSA'])) {
-            return back()->with('error', 'Status antrean tidak valid untuk disimpan.');
+            return back()->with('error', __('Status antrean tidak valid untuk disimpan.'));
         }
 
         $request->validate([
@@ -115,7 +115,7 @@ class DokterController extends Controller {
             ]);
         });
 
-        return redirect()->route('dokter.dashboard')->with('success', 'Pemeriksaan selesai disimpan!');
+        return redirect()->route('dokter.dashboard')->with('success', __('Pemeriksaan selesai disimpan!'));
     }
 
     public function riwayat() {
@@ -144,14 +144,14 @@ class DokterController extends Controller {
         ]);
 
         $medicalRecord->update($request->only('keluhan', 'diagnosis', 'tindakan'));
-        return back()->with('success', 'Rekam medis & diagnosis berhasil diperbarui.');
+        return back()->with('success', __('Rekam medis & diagnosis berhasil diperbarui.'));
     }
 
     public function updateResep(Request $request, Prescription $prescription) {
         Gate::authorize('update', $prescription);
 
         if ($prescription->status === 'DIKONFIRMASI') {
-            return back()->with('error', 'Resep yang sudah dikonfirmasi resepsionis tidak dapat diubah.');
+            return back()->with('error', __('Resep yang sudah dikonfirmasi resepsionis tidak dapat diubah.'));
         }
 
         $request->validate([
@@ -169,7 +169,7 @@ class DokterController extends Controller {
             'status_tampil' => false,
         ]);
 
-        return back()->with('success', 'Resep berhasil direvisi dan dikirim ulang untuk konfirmasi resepsionis.');
+        return back()->with('success', __('Resep berhasil direvisi dan dikirim ulang untuk konfirmasi resepsionis.'));
     }
 
     /** Mengajukan / mengubah SKS setelah pemeriksaan selesai (misalnya dokter lupa mengisinya). */
@@ -177,19 +177,19 @@ class DokterController extends Controller {
         Gate::authorize('update', $medicalRecord);
 
         if ($medicalRecord->sickNote?->status === 'DITERBITKAN') {
-            return back()->with('error', 'SKS sudah diterbitkan dan tidak dapat diubah.');
+            return back()->with('error', __('SKS sudah diterbitkan dan tidak dapat diubah.'));
         }
 
         $request->validate([
             'jumlah_hari_sks' => 'required|integer|min:1|max:7',
             'tanggal_mulai_sks' => 'nullable|date',
         ], [
-            'jumlah_hari_sks.required' => 'Isi jumlah hari istirahat untuk SKS.',
+            'jumlah_hari_sks.required' => __('Isi jumlah hari istirahat untuk SKS.'),
         ]);
 
         $this->setujuiSKS($medicalRecord, (int) $request->jumlah_hari_sks, $request->tanggal_mulai_sks);
 
-        return back()->with('success', 'SKS disetujui dan dikirim ke resepsionis untuk diterbitkan.');
+        return back()->with('success', __('SKS disetujui dan dikirim ke resepsionis untuk diterbitkan.'));
     }
 
     /** Menambah obat ke resep setelah pemeriksaan selesai. */
@@ -210,7 +210,7 @@ class DokterController extends Controller {
             'status_tampil' => false,
         ]);
 
-        return back()->with('success', 'Obat ditambahkan dan dikirim ke resepsionis untuk dikonfirmasi.');
+        return back()->with('success', __('Obat ditambahkan dan dikirim ke resepsionis untuk dikonfirmasi.'));
     }
 
     /** Membatalkan SKS yang belum diterbitkan. */
@@ -219,25 +219,25 @@ class DokterController extends Controller {
 
         $sks = $medicalRecord->sickNote;
         if (!$sks) {
-            return back()->with('error', 'Kunjungan ini tidak memiliki SKS.');
+            return back()->with('error', __('Kunjungan ini tidak memiliki SKS.'));
         }
         if ($sks->status === 'DITERBITKAN') {
-            return back()->with('error', 'SKS sudah diterbitkan dan tidak dapat dibatalkan.');
+            return back()->with('error', __('SKS sudah diterbitkan dan tidak dapat dibatalkan.'));
         }
 
         $sks->delete();
-        return back()->with('success', 'Pengajuan SKS dibatalkan.');
+        return back()->with('success', __('Pengajuan SKS dibatalkan.'));
     }
 
     public function destroyResep(Prescription $prescription) {
         Gate::authorize('delete', $prescription);
 
         if ($prescription->status === 'DIKONFIRMASI') {
-            return back()->with('error', 'Resep yang sudah dikonfirmasi tidak dapat dihapus.');
+            return back()->with('error', __('Resep yang sudah dikonfirmasi tidak dapat dihapus.'));
         }
 
         $prescription->delete();
-        return back()->with('success', 'Draf resep berhasil dihapus.');
+        return back()->with('success', __('Draf resep berhasil dihapus.'));
     }
 
     private function setujuiSKS(MedicalRecord $record, int $jumlahHari, ?string $tanggalMulai): void {

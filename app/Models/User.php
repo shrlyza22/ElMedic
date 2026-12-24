@@ -13,6 +13,15 @@ class User extends Authenticatable {
     public function doctorProfile() {
         return $this->hasOne(DoctorProfile::class);
     }
+    /** Foto akun; untuk dokter memakai foto profil dokter bila foto akun kosong. */
+    public function getFotoTampilAttribute(): ?string {
+        return $this->foto ?: ($this->role === 'dokter' ? $this->doctorProfile?->foto : null);
+    }
+    /** Nama untuk ulasan publik: "Alya Putri Ramadhani" menjadi "Alya R." */
+    public function getNamaSamaranAttribute(): string {
+        $kata = preg_split('/\s+/', trim($this->nama));
+        return count($kata) > 1 ? $kata[0] . ' ' . mb_strtoupper(mb_substr(end($kata), 0, 1)) . '.' : $kata[0];
+    }
     public function weeklySchedules() {
         return $this->hasMany(WeeklySchedule::class, 'doctor_id');
     }
